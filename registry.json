@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-03T09:19:52Z",
+  "updated_at": "2026-12-07T15:42:08Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -307,20 +307,20 @@
       "readme": "# 拼音加加双拼（`pyjj`）\n\n拼音加加双拼方案（zh=V、ch=U、sh=I，零声母以 O 引导）。安装启用后，Nova 会自动将双拼键位映射转换为内部编码，完整享受整句解码、词块树改错、辅助码筛字与本地语言模型重排能力。\n\n## 键位特点\n\n- **翘舌音声母**：`zh` = `V`、`ch` = `U`、`sh` = `I`\n- **零声母引导**：以 `O` 引导零声母韵母（如 `ai` = `os`、`ang` = `og`）\n- **按键示例**：`中文` = `vywf`、`双拼` = `ihpn`\n\n## 启用方式\n\n1. 在 Nova「插件」窗口的「市场」页点击安装，或导入 `pyjj.novaplugin`。\n2. 打开 Nova 设置的「输入方式」页，在双拼方案中选择「拼音加加双拼」即可立即生效，并可实时查看生成的完整键位图。\n"
     },
     {
-      "id": "shouda",
+      "id": "shoudao",
       "type": "shuangpin",
       "name": "首道双拼",
       "version": "1.0.0",
       "min_nova_version": "",
-      "author": "amzxyz（万象拼音）",
+      "author": "shoudaoshuangpin",
       "license": "CC-BY-4.0",
       "description": "首道双拼方案（zh=V、ch=I、sh=E；den 与 dia 同键，打不出 den）",
-      "homepage": "https://github.com/amzxyz/rime-wanxiang",
-      "package": "dist/shouda.novaplugin",
+      "homepage": "https://shoudaoshuangpin.github.io/",
+      "package": "dist/shoudao.novaplugin",
       "download_url": "",
-      "sha256": "df4cdd42490c638587a58bae99a1a0cf654df235fc534419820b447cd1699a54",
-      "size": 2801,
-      "readme": "# 首道双拼（`shouda`）\n\n首道双拼方案（zh=V、ch=I、sh=E；den 与 dia 同键，打不出 den）。安装启用后，Nova 会自动将双拼键位映射转换为内部编码，完整享受整句解码、词块树改错、辅助码筛字与本地语言模型重排能力。\n\n## 键位特点\n\n- **翘舌音声母**：`zh` = `V`、`ch` = `I`、`sh` = `E`\n- **零声母引导**：以 `A` 引导零声母韵母（如 `ai` = `al`、`ang` = `ay`）\n- **注意事项**：方案设计中 `den` 与 `dia` 同键，冷僻音节 `den` 声明于 `unreachable`\n\n## 启用方式\n\n1. 在 Nova「插件」窗口的「市场」页点击安装，或导入 `shouda.novaplugin`。\n2. 打开 Nova 设置的「输入方式」页，在双拼方案中选择「首道双拼」即可立即生效，并可实时查看生成的完整键位图。\n"
+      "sha256": "81234eba48331169e017f8dad6deaf62ed9ea8d05197f3d0b5dd96485d66b08b",
+      "size": 2736,
+      "readme": "# 首道双拼（`shoudao`）\n\n首道双拼方案（zh=V、ch=I、sh=E；den 与 dia 同键，打不出 den）。安装启用后，Nova 会自动将双拼键位映射转换为内部编码，完整享受整句解码、词块树改错、辅助码筛字与本地语言模型重排能力。\n\n## 键位特点\n\n- **翘舌音声母**：`zh` = `V`、`ch` = `I`、`sh` = `E`\n- **零声母**：因音节冲突，e =ue、ei=ui、 eng = uf，其他同自然码方式。\n- **注意事项**：方案设计中 `den` 与 `dia` 同键，冷僻音节 `den` 声明于 `unreachable`\n\n## 启用方式\n\n1. 在 Nova「插件」窗口的「市场」页点击安装，或导入 `shoudao.novaplugin`。\n2. 打开 Nova 设置的「输入方式」页，在双拼方案中选择「首道双拼」即可立即生效，并可实时查看生成的完整键位图。\n"
     },
     {
       "id": "sp-jianpin",

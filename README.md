@@ -15,7 +15,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `guobiao` | 国标双拼 | `zh=V`、`ch=I`、`sh=U`，零声母以 `A` 引导 |
 | | `lantian` | 蓝天双拼 | `zh=V`、`ch=I`、`sh=U`（`den` 与 `dia` 同键） |
 | | `pyjj` | 拼音加加双拼 | `zh=V`、`ch=U`、`sh=I`，零声母以 `O` 引导 |
-| | `shouda` | 首道双拼 | `zh=V`、`ch=I`、`sh=E`（`den` 与 `dia` 同键） |
+| | `shoudao` | 首道双拼 | `zh=V`、`ch=I`、`sh=E`（`den` 与 `dia` 同键） |
 | | `ziguang` | 紫光双拼 | `zh=U`、`ch=A`、`sh=I`，韵母 `ing` 在 `;` 键 |
 | **形码方案** | `wubi86` | 极点五笔 86 | 五笔 86 整句输入，分号断短码，本地语言模型重排 |
 | **形码辅助码** | `aux-tiger` | 虎码 | 虎码两分形码辅助码表 |
