@@ -1,0 +1,11 @@
+id: pending-punctuation
+type: keymap
+name: 标点暂存
+version: 1.0.0
+author: Nova Linux contributors
+license: GPL-3.0
+description: 标点留在输入框里作为分句边界，整段打完按空格一次上屏。
+min_nova: 1.0.6
+files:
+  README.md: ebac15a82822921687f6d63d4e16aad22249fd9b2df0bd988942d2fb00ee60f7
+  keys.yaml: 694e617d73a9990321a9dfe1e50d8ece5058a491aaf745e9852557696f4cb7af

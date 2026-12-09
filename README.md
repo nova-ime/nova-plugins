@@ -6,7 +6,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ---
 
-## 一、官方插件一览（共 28 款）
+## 一、官方插件一览（共 29 款）
 
 | 分类 | 插件 ID | 名称 | 说明 |
 |---|---|---|---|
@@ -29,6 +29,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `fuzzy-chuan` | 川渝模糊音 | `n/l`、`f/h`、平翘舌与前后鼻音双向模糊音 |
 | **键位映射** | `keymap-emacs` | Emacs 编辑键位 | `Ctrl+B/F/A/E` 移光标，`Ctrl+H/D/K/T/G` 删改字母，`Alt+F/B` 换焦点词块，`Alt+D`/`Alt+退格` 删词块 |
 | | `keymap-vim` | Vim 光标键位 | `Ctrl+H/L` 切换焦点词块，`Ctrl+J/K` 逐字母移光标 |
+| | `pending-punctuation` | 标点暂存 | 标点留在输入框里作为分句边界，整段打完按空格一次上屏（需 Nova 1.0.6+） |
 | **输入增强钩子** | `abbrev-memory` | 英文缩写与选词记忆 | 常用英文缩写双语展开，并按选词频次自动置顶 |
 | | `sp-jianpin` | 双拼简拼解码 | 双拼纯声母简拼与全简混打整词解码 |
 | | `sp-typo-adjacent` | 双拼邻键纠错 | 双拼 QWERTY 相邻键误触纠错并同步修码 |
@@ -124,7 +125,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 nova-plugins/
 ├── registry.json                # 插件市场静态索引（客户端直接拉取）
 ├── dist/                        # 确定性打包产物（<id>.novaplugin）
-├── plugins/                     # 28 款官方市场插件源码
+├── plugins/                     # 29 款官方市场插件源码
 ├── examples/                    # 最小入门示例（demo-phrase/dict/theme/keymap/hook）
 ├── scripts/
 │   ├── novaplugin.py            # 官方零依赖插件校验、签名与打包工具

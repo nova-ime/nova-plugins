@@ -112,6 +112,7 @@ Notes on specific types:
 | `syllable` | `plain`, `alt`, `ctrl`, `shift` |
 | `focus` | `tab`, `shift`, `alt`, `ctrl`, `plain` |
 | `resize` | `brackets`, `comma`, `shift` |
+| `pending_punctuation` | `true` only (Nova 1.0.6+, set `min_nova: 1.0.6`): Chinese punctuation keeps the current clause plus the mark in the input box as a pending prefix; Space/Enter commits the whole run, Backspace on an empty input pops the last clause, Esc clears. |
 
 Invalid preset values are ignored silently.
 
