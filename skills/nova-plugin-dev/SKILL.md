@@ -25,6 +25,7 @@ Use this when asked to write, modify, debug, package or publish a Nova plugin. E
    - `validate --fix-hashes <dir>`: same checks as above, plus hash fixing.
    - `bench <dir>`: hook latency smoke test on stubbed `nova`/`ctx`. It calls each defined callback once per round and passes if the average round is under 5 ms. It is not a substitute for testing in Nova.
 7. **Publish to the market.**
+   - **Easiest (recommended for users without repo access):** upload the `.novaplugin` to a stable `https://` URL (e.g. a GitHub Release asset) and open the "提交插件" issue form at `https://github.com/nova-ime/nova-plugins/issues/new?template=submit-plugin.yml`. A GitHub Action (`scripts/ingest_submission.py`) validates it statically and opens the PR; it replies on the issue if validation fails. The package must contain `README.md`, and an update needs a higher `version`. You can dry-run the same checks locally: `python3 scripts/ingest_submission.py <url> --report report.md --dry-run`.
    - **Small plugins:** put the folder at `plugins/<id>/`, then run `python3 scripts/build_registry.py --seal` and `python3 scripts/build_registry.py --check`. The PR must include `plugins/<id>/`, `dist/<id>.novaplugin` and `registry.json`.
    - **Large or external packages:** add an `external.json` entry with these fields:
      - required: `id`, `type`, `name`, `version`, `author`, `license`, `description`, `download_url` (`https://`), `sha256` (64 lowercase hex), `size` (bytes)
@@ -67,7 +68,7 @@ Extra manifest keys allowed per type (anything else is an error):
 
 Notes on specific types:
 
-- **Model:** the engine only receives `model.gguf`, `tau` (default 0.075: blocks whose share is below it are shown orange), `repick_tau` (default 0.2: rewrite a block when its share is below this and another text has a larger share) and `reranker_weight` (0–5, default 1.0, rerankers only).
+- **Model:** the engine only receives `model.gguf`, `tau` (default 0.075: blocks whose share is below it are shown orange), `repick_tau` (default 0.2: rewrite a block when its share is below this and another text has a larger share) and `reranker_weight` (0–5, default 1.0, rerankers only: scales the reranker's share of the fused score; >1 trusts the reranker more, <1 trusts the main model more, 0 turns reranking off).
   - `arch` and `eval` are only displayed. `tokenizer`, `context`, `charmap` and `rare` are unused: the tokenizer comes from the GGUF.
   - The inference mode is chosen from the GGUF. A char-aligned vocabulary gives mode A (fast). General BPE vocabularies and hybrid models give mode B (sentence rerank).
   - Model plugins are off by default. Only one primary and one reranker can be enabled.

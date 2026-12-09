@@ -1,0 +1,109 @@
+name: Ingest Plugin Submission
+
+# 「提交插件」Issue 表单 → 下载并校验投稿 → 通过就开 PR（plugins/<id>/ 或 external.json + registry.json），
+# 不通过就在 Issue 里回复原因。只做静态校验，从不执行投稿里的内容。
+# 需要仓库设置：Settings → Actions → General → 勾选「Allow GitHub Actions to create and approve pull requests」。
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  ingest:
+    if: contains(github.event.issue.labels.*.name, 'plugin-submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Read submission URL from the issue form
+        id: form
+        run: |
+          python3 - <<'PY'
+          import os, re
+          body = os.environ.get("ISSUE_BODY", "")
+          m = re.search(r"###\s*插件包下载地址\s*\n+\s*(\S+)", body)
+          url = m.group(1).strip() if m else ""
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"url={url}\n")
+          PY
+
+      - name: Download, validate and ingest
+        id: ingest
+        env:
+          URL: ${{ steps.form.outputs.url }}
+        run: |
+          set +e
+          python3 scripts/ingest_submission.py "$URL" --report "$RUNNER_TEMP/report.md" --meta "$RUNNER_TEMP/meta.json"
+          code=$?
+          if [ $code -eq 0 ]; then
+            python3 scripts/build_registry.py --check > "$RUNNER_TEMP/check.log" 2>&1 || code=1
+            if [ $code -ne 0 ]; then
+              { echo; echo '**整库复核失败：**'; echo '```'; grep -E '^(✗|    错误|  - )' "$RUNNER_TEMP/check.log" | tail -40; echo '```'; } >> "$RUNNER_TEMP/report.md"
+            fi
+          fi
+          echo "ok=$([ $code -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Reply with the failure
+        if: steps.ingest.outputs.ok != 'true'
+        run: |
+          {
+            echo "### ❌ 自动校验未通过"
+            echo
+            cat "$RUNNER_TEMP/report.md" 2>/dev/null || echo "没能读到插件包下载地址，请确认表单里填的是以 https:// 开头的地址。"
+            echo
+            echo "修好后编辑本 Issue（更新下载地址），会自动重新校验。格式说明见[插件开发指南](https://github.com/nova-ime/nova-plugins/blob/main/docs/plugin-guide.md)。"
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
+          gh issue edit "$ISSUE" --add-label "needs-fix" || true
+
+      - name: Open or update the pull request
+        if: steps.ingest.outputs.ok == 'true'
+        run: |
+          pid=$(python3 -c "import json,os;print(json.load(open(os.environ['RUNNER_TEMP']+'/meta.json'))['id'])")
+          ver=$(python3 -c "import json,os;print(json.load(open(os.environ['RUNNER_TEMP']+'/meta.json'))['version'])")
+          branch="submission/issue-$ISSUE"
+          git config user.name "nova-plugins-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A plugins dist registry.json external.json 2>/dev/null || git add -A plugins dist registry.json
+          git commit -m "feat(market): 收录 $pid $ver（#$ISSUE，投稿人 @$ISSUE_AUTHOR）"
+          git push --force origin "$branch"
+          {
+            echo "由 #$ISSUE 自动收录，投稿人 @$ISSUE_AUTHOR。"
+            echo
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            echo "合并前请人工确认：内容与说明相符、许可证合适、hook 插件逻辑无恶意；模型插件的下载地址应长期有效。"
+            echo
+            echo "Closes #$ISSUE"
+          } > "$RUNNER_TEMP/pr.md"
+          if gh pr view "$branch" --json number >/dev/null 2>&1; then
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/pr.md"
+          else
+            gh pr create --base main --head "$branch" --title "收录插件 $pid $ver" --body-file "$RUNNER_TEMP/pr.md"
+          fi
+          url=$(gh pr view "$branch" --json url -q .url)
+          gh issue comment "$ISSUE" --body "### ✅ 自动校验通过
+
+          已开 PR：$url ，维护者审核合并后，插件会出现在插件中心里。"
+          gh issue edit "$ISSUE" --remove-label "needs-fix" || true

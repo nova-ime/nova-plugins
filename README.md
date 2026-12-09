@@ -60,7 +60,23 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ## 三、向 Nova 插件市场提交插件（Contributing）
 
-欢迎社区开发者提交新插件或更新现有插件，支持两种接入方式：
+欢迎社区开发者提交新插件或更新现有插件。
+
+### 推荐：开「提交插件」Issue，自动收录
+
+不用会 git，也不用自己跑打包脚本：
+
+1. 按 [docs/plugin-guide.md](docs/plugin-guide.md) 做好插件，本地打包并通过校验：
+   `python3 scripts/novaplugin.py pack <目录> <id>.novaplugin --quanpin scripts/nova_quanpin.txt`
+2. 把 `.novaplugin` 放到一个长期有效的 https 地址（比如你自己仓库的 Release 附件）。
+3. 打开[「提交插件」Issue](https://github.com/nova-ime/nova-plugins/issues/new?template=submit-plugin.yml)，填下载地址。插件中心底部的「提交插件…」按钮也通向这里。
+4. GitHub Action 会下载并用与 Nova 相同的规则校验：
+   - 不通过：在 Issue 里回复原因。修好后编辑 Issue、换成新地址，就会重新校验。
+   - 通过：自动开 PR。普通插件收进 `plugins/<id>/` 并由本仓库重新打包；模型插件只在 `external.json` 登记你的下载地址和 SHA-256。维护者审核合并后上架。
+
+包里必须有 `README.md`，`description` 不能为空；更新已上架的插件时 `version` 要更高。
+
+想自己动手提 PR，也可以用下面两种方式。
 
 ### 方式一：源码托管至 `plugins/<id>/`（推荐常规数据与钩子插件）
 

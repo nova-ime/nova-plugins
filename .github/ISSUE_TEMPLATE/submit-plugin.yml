@@ -1,0 +1,35 @@
+name: 提交插件
+description: 提交一个新插件，或更新你已上架的插件。机器人会自动校验，通过后开 PR 等维护者合并。
+title: "[插件投稿] "
+labels: ["plugin-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先按[插件开发指南](https://github.com/nova-ime/nova-plugins/blob/main/docs/plugin-guide.md)做好插件，在本地用 `python3 scripts/novaplugin.py pack <目录> <id>.novaplugin --quanpin scripts/nova_quanpin.txt` 打包并通过校验。
+
+        提交后，机器人会下载你的包，用与 Nova 相同的规则校验：
+        - 不通过：在这里回复原因，你修好后**编辑本 Issue**（换成新的下载地址）就会重新校验；
+        - 通过：自动开一个 PR，维护者审核合并后插件就出现在插件中心里。
+
+        包里必须有 `README.md`，`manifest.yaml` 的 `description` 不能为空。更新已上架的插件时，`version` 要比现在的高。
+  - type: input
+    id: url
+    attributes:
+      label: 插件包下载地址
+      description: 以 https:// 开头，指向 .novaplugin 文件本身，例如你仓库 Release 里的附件。普通插件不超过 32 MiB，模型插件不超过 4 GiB；模型插件不会复制进本仓库，用户直接从这个地址下载，请保证它长期有效、内容不再改动。
+      placeholder: https://github.com/<你>/<仓库>/releases/download/v1.0.0/my-plugin.novaplugin
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 说明
+      description: 这个插件做什么、怎么用、在哪些双拼方案下测过（可选）。
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: 确认
+      options:
+        - label: 我有权以 manifest 里写的许可证发布这个插件里的全部内容
+          required: true
