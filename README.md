@@ -6,7 +6,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ---
 
-## 一、官方插件一览（共 29 款）
+## 一、官方插件一览（共 32 款）
 
 | 分类 | 插件 ID | 名称 | 说明 |
 |---|---|---|---|
@@ -39,6 +39,9 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `idle-reveal` | 备选停顿显示 | 统一控制扩展备选的停顿显示秒数与自动展示开关 |
 | **趣味与场景** | `game-banter` | 游戏快捷对线 | `F8` 一键发送高情商回怼或团战信号，零违禁词防禁言 |
 | **实用工具** | `rmb-uppercase` | 人民币大写 | `R` + 金额（如 `R123.45`）实时转规范人民币大写与中文数字 |
+| **符号与日期** | `symbols` | 符号大全 | `o` 加分类名出特殊符号（`ofh` 符号、`osx` 数学、`ojt` 箭头等 165 类），可改成 `/` 引导（需 Nova 1.0.6+） |
+| | `datetime` | 日期时间 | `orq` 日期、`osj` 时间、`oxq` 星期，多种格式，可改成 `/` 引导（需 Nova 1.0.6+） |
+| | `emoji` | 表情 | `obq` 出常用 emoji，可改成 `/` 引导（需 Nova 1.0.6+） |
 
 ---
 
@@ -125,7 +128,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 nova-plugins/
 ├── registry.json                # 插件市场静态索引（客户端直接拉取）
 ├── dist/                        # 确定性打包产物（<id>.novaplugin）
-├── plugins/                     # 29 款官方市场插件源码
+├── plugins/                     # 32 款官方市场插件源码
 ├── examples/                    # 最小入门示例（demo-phrase/dict/theme/keymap/hook）
 ├── scripts/
 │   ├── novaplugin.py            # 官方零依赖插件校验、签名与打包工具

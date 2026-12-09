@@ -1,0 +1,4 @@
+# 日期时间：{{...}} 是 Nova 的日期模板，打字那一刻展开。
+'/rq': ["{{date}}", "{{date_cn}}", "{{date_slash}}", "{{date_md_cn}}", "{{date_compact}}", "{{date_zh}}"]
+'/sj': ["{{time}}", "{{time_sec}}", "{{date}} {{time}}", "{{date}} {{time_sec}}", "{{time_cn}}"]
+'/xq': ["{{weekday}}", "{{weekday_short}}", "{{date_cn}} {{weekday}}"]

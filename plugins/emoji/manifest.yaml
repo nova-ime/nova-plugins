@@ -1,0 +1,13 @@
+id: emoji
+type: punct
+name: 表情
+version: 1.0.0
+author: Nova
+license: MIT
+min_nova: 1.0.6
+description: 打 obq 出常用 emoji 表情，约 188 个
+settings:
+  lead: {type: select, label: "前导键", options: "o:o 键（如 obq）|slash:/ 键（如 /bq，/ 不再直接出顿号）", default: "o", hint: "选 / 时，/ 后面接不上任何分类就先上屏顿号，再照常打字"}
+files:
+  README.md: a3dc3205a9674f5266ccc2a7fd5b5263d4f8fdf6c71aa8cebbec202daadd9144
+  symbols.yaml: b2d2f72cd2ddc530833d98383932626a613f57a0833df212d54043c920116321

@@ -46,7 +46,7 @@ Columns are separated by Tab. "No blank/comment lines" means the file must not c
 | `shuangpin` | `keys.tsv` | `two keys<TAB>syllable`, keys `[a-z;]`, first key not `;`, must cover every syllable in `scripts/nova_quanpin.txt` (by Ziranma code); no blank/comment lines |
 | `aux` | `codes.tsv` | `one char<TAB>code[,code…]`, each code **exactly two lowercase letters**, ≥99% coverage; no blank/comment lines. Never name it `aux.tsv` |
 | `algebra` | `rules.tsv` | `initial|final|syllable<TAB>a<TAB>b[<TAB>positive cost]`, bidirectional; blank and `#` lines skipped |
-| `punct` | `symbols.yaml` | top keys `'/cat'` matching `^/[a-z]{1,16}$`, not starting with `o`/`u`; value is a flow list, a scalar or a block list; typed as `o<cat>` |
+| `punct` | `symbols.yaml` | top keys `'/cat'` matching `^/[a-z]{1,16}$`, not starting with `o`/`u`; value is a flow list, a scalar or a block list (date templates allowed; put backslashes inside single quotes); typed as `o<cat>` by default, or `/<cat>` when the user sets the plugin's `lead` setting to `slash` (declare `lead: {type: select, label: "前导键", options: "o:o 键|slash:/ 键", default: "o"}`) |
 | `keymap` | `keys.yaml` | top-level presets plus `bindings:` (see below) |
 | `theme` | `theme.yaml` | must have `name:`; colors quoted `"#RRGGBB"`/`"#RRGGBBAA"` |
 | `model` | `model.gguf` | first 4 bytes `GGUF` |
@@ -72,7 +72,7 @@ Notes on specific types:
   - `arch` and `eval` are only displayed. `tokenizer`, `context`, `charmap` and `rare` are unused: the tokenizer comes from the GGUF.
   - The inference mode is chosen from the GGUF. A char-aligned vocabulary gives mode A (fast). General BPE vocabularies and hybrid models give mode B (sentence rerank).
   - Model plugins are off by default. Only one primary and one reranker can be enabled.
-- **Phrase:** templates `{{date}} {{date_cn}} {{time}} {{time_sec}} {{weekday}} {{year}} {{month}} {{day}} {{timestamp}}` are expanded when the candidate is generated.
+- **Phrase and punct:** templates `{{date}} {{date_cn}} {{time}} {{time_sec}} {{weekday}} {{year}} {{month}} {{day}} {{timestamp}} {{date_slash}} {{date_compact}} {{date_md_cn}} {{date_zh}} {{time_cn}} {{weekday_short}}` are expanded when the candidate is generated and can be combined (`{{date}} {{time}}`). Since 1.0.6 Nova has no built-in symbol tables, dates or emoji; those are the market plugins `symbols`, `datetime`, `emoji`.
   - A phrase fires only when the whole input equals its code. The user's own `nova_phrases.txt` ranks first.
   - Phrases match the engine input (Ziranma code), so under quanpin or other shuangpin layouts a code may not trigger. Tell the user to test it.
 - **Dict:** unknown syllables are dropped at load. Only the top 20 words per code are kept.
@@ -98,7 +98,7 @@ Notes on specific types:
   - `slider` needs `min < max` with `default` between them; `step` and `unit` are optional.
   - `select` uses `options: "v1:名称|v2:名称"`, and `default` must be one of the values.
   - There is no escaping: quote values that contain commas. Option values cannot contain `:` or `|`.
-  - Any type may declare `settings`, but **only hook plugins can read them**.
+  - Any type may declare `settings`. Hook plugins read all of them; punct plugins read only `lead` (`o` or `slash`); other types read none.
 
 ## Keymap
 
@@ -162,7 +162,7 @@ Invalid preset values are ignored silently.
 - `nova.read_file(rel)` returns the content, or `nil, err`. Absolute paths and `..` are rejected.
 - `nova.settings` is a read-only table; `nova.get_setting(k, fallback)` reads one key.
 - `nova.now_ms()` is monotonic, for intervals only. `nova.random(m, n)`.
-- There is no date/time inside the sandbox; use phrase templates for that.
+- There is no date/time inside the sandbox; use phrase or punct templates for that.
 
 **Storage**
 
