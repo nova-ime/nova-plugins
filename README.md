@@ -23,11 +23,12 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `aux-hanxin` | 汉心码 | 汉心码形码辅助码表 |
 | | `aux-shouyou` | 首右 | 首右两分形码辅助码表 |
 | | `aux-shyplus` | 首右+ | 首右+ 进阶形码辅助码表 |
-| | `aux-wx` | 万象形码 | 万象通用双字母形码辅助码表 |
+| | `aux-wx` | 万象形码 | 通用双字母形码辅助码表，覆盖常用字与生僻字（数据来自万象拼音项目，CC-BY-4.0） |
 | **模糊音规则** | `fuzzy-mandarin` | 普通话常见模糊音 | 平翘舌、全套前后鼻音及 `n/l` 双向模糊音 |
 | | `fuzzy-south` | 南方模糊音 | 平翘舌与前后鼻音双向模糊音 |
 | | `fuzzy-chuan` | 川渝模糊音 | `n/l`、`f/h`、平翘舌与前后鼻音双向模糊音 |
-| **键位映射** | `keymap-vim` | Vim 光标键位 | `Ctrl+H/L` 切换焦点词块，`Ctrl+J/K` 逐字母移光标 |
+| **键位映射** | `keymap-emacs` | Emacs 编辑键位 | `Ctrl+B/F/A/E` 移光标，`Ctrl+H/D/K/T/G` 删改字母，`Alt+F/B` 换焦点词块，`Alt+D`/`Alt+退格` 删词块 |
+| | `keymap-vim` | Vim 光标键位 | `Ctrl+H/L` 切换焦点词块，`Ctrl+J/K` 逐字母移光标 |
 | **输入增强钩子** | `abbrev-memory` | 英文缩写与选词记忆 | 常用英文缩写双语展开，并按选词频次自动置顶 |
 | | `sp-jianpin` | 双拼简拼解码 | 双拼纯声母简拼与全简混打整词解码 |
 | | `sp-typo-adjacent` | 双拼邻键纠错 | 双拼 QWERTY 相邻键误触纠错并同步修码 |
@@ -42,16 +43,16 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ## 二、安装插件
 
-1. **客户端插件市场一键安装（推荐）**：打开 Nova 设置 →「插件」→「市场」，浏览或搜索插件并点击「安装」，校验 SHA-256 通过后立即启用。
+1. **客户端插件市场一键安装（推荐）**：打开 Nova 设置 →「插件」→「市场」，浏览或搜索插件并点击「安装」，校验 SHA-256 通过后立即启用（模型插件导入后默认关闭，需手动开启）。
 2. **手动导入 `.novaplugin`**：从 [`dist/`](dist) 下载任意 `<id>.novaplugin`，双击文件或在「插件」页点击「导入插件…」。
 3. **命令行校验与打包（开发者）**：
    ```bash
-   # 封装单个插件哈希并校验
-   python3 scripts/novaplugin.py seal plugins/abbrev-memory
-   python3 scripts/novaplugin.py check plugins/abbrev-memory --quanpin scripts/nova_quanpin.txt
+   # 单个插件：回填 files: 哈希、校验、打包
+   python3 scripts/novaplugin.py seal my-plugin
+   python3 scripts/novaplugin.py check my-plugin --quanpin scripts/nova_quanpin.txt
+   python3 scripts/novaplugin.py pack my-plugin my-plugin.novaplugin --quanpin scripts/nova_quanpin.txt
 
-   # 打包全部市场插件并生成 registry.json
-   python3 scripts/build_registry.py --seal
+   # 校验全部市场插件、dist/ 与 registry.json 是否一致
    python3 scripts/build_registry.py --check
    ```
 
@@ -63,7 +64,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ### 方式一：源码托管至 `plugins/<id>/`（推荐常规数据与钩子插件）
 
-1. 在 `plugins/<id>/` 下创建插件目录（目录名须与 `id` 一致），编写 `manifest.yaml`（含清晰的 `description:`）、中文 `README.md` 及对应数据或 `hook.lua` 文件。
+1. 在 `plugins/<id>/` 下创建插件目录（目录名须与 `id` 一致），编写 `manifest.yaml`（含非空 `description:`）、中文 `README.md` 及对应数据或 `hook.lua` 文件。格式与校验规则见 [docs/plugin-guide.md](docs/plugin-guide.md)。
 2. 运行打包脚本自动更新文件哈希、生成确定性压缩包 `dist/<id>.novaplugin` 并刷新 `registry.json`：
    ```bash
    python3 scripts/build_registry.py --seal
@@ -75,7 +76,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 对于体积较大的 GGUF 本地语言模型（`type: model`）或希望在独立仓库发布版本的作者，无需把大体积二进制提交进本仓库：
 
-1. 用 `python3 scripts/novaplugin.py pack ./my-model my-model.novaplugin` 打包并上传至你的 GitHub Release 或 HTTPS 静态源。
+1. 用 `python3 scripts/novaplugin.py pack ./my-model my-model.novaplugin --quanpin scripts/nova_quanpin.txt` 打包并上传至你的 GitHub Release 或 HTTPS 静态源。插件中心拒绝下载超过 32 MiB（非模型插件）或 4 GiB（模型插件）的包。
 2. 计算压缩包的 SHA-256（小写 64 位十六进制）与字节大小 `size`。
 3. 在本仓库根目录创建或编辑 `external.json`，追加条目：
    ```json
@@ -107,15 +108,15 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 nova-plugins/
 ├── registry.json                # 插件市场静态索引（客户端直接拉取）
 ├── dist/                        # 确定性打包产物（<id>.novaplugin）
-├── plugins/                     # 26 款官方市场插件源码
+├── plugins/                     # 28 款官方市场插件源码
 ├── examples/                    # 最小入门示例（demo-phrase/dict/theme/keymap/hook）
 ├── scripts/
 │   ├── novaplugin.py            # 官方零依赖插件校验、签名与打包工具
 │   ├── build_registry.py        # 市场批量构建、哈希校验与索引生成脚本
-│   ├── nova_quanpin.txt         # 独立音节映射表（供 CI 校验双拼覆盖率）
+│   ├── nova_quanpin.txt         # 音节表（校验双拼覆盖率与词库音节，check 时用 --quanpin 传入）
 │   └── train_gpt2_lora.py       # 本地语言模型 LoRA 微调起步脚本
 ├── docs/
-│   ├── plugin-guide.md          # 深入浅出插件开发指南（10 种类型 + Plugin API v2）
+│   ├── plugin-guide.md          # 插件开发指南（11 种类型、钩子 API、开发与上架流程）
 │   └── model-training.md        # 第三方 GGUF 语言模型训练、量化与打包指南
 └── skills/
     └── nova-plugin-dev/
@@ -124,3 +125,13 @@ nova-plugins/
 
 - 插件格式、声明式 `settings` 与沙盒钩子 API v2 详见 [docs/plugin-guide.md](docs/plugin-guide.md)。
 - 本地语言模型微调与量化详见 [docs/model-training.md](docs/model-training.md)。
+
+---
+
+## 五、让 AI Agent 帮你写插件（Skill）
+
+[`skills/nova-plugin-dev/SKILL.md`](skills/nova-plugin-dev/SKILL.md) 是写给 AI 编程助手的说明：插件类型与文件格式、钩子 API、沙盒限额、红线、校验与打包命令和交付前检查清单都在里面。用法：
+
+1. 克隆本仓库，在仓库根目录启动你的 Agent（命令要在仓库根目录运行，`scripts/` 下的工具才能找到）。
+2. 让 Agent 先读 `skills/nova-plugin-dev/SKILL.md`，再按需读 `docs/plugin-guide.md` 的对应章节。支持 Skill 目录的工具（例如 Claude Code）可以把 `skills/nova-plugin-dev/` 整个文件夹复制到它的技能目录（如项目里的 `.claude/skills/`），之后提到「Nova 插件」时会自动加载。
+3. 让 Agent 交付 `.novaplugin` 文件，你在 Nova 的插件管理器里导入试用。
