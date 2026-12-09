@@ -451,7 +451,7 @@ settings:
 
 - **静态扫描拒绝**：导入与校验时若在注释与字符串之外检测到 `os.`、`io.`、`package.`、`debug.`、`require(`、`dofile(`、`loadfile(`，直接拒绝导入。
 - **运行时隔离与只读代理**：`_G` 以及上述危险全局符号在沙盒中均为 `nil`，仅保留安全标准库子集（如 `string`、`table`、`math`、`utf8`、`pairs`、`ipairs`、`tostring`、`tonumber`、`pcall` 等）。传入回调的 `ctx` 与 `Candidate` 均为只读代理（直接写入属性会抛错），清空输入须声明 `capabilities: clear_composition` 并通过 `nova.clear_composition(ctx)` 执行。
-- **累计指令与宿主调用配额熔断器**：每次回调执行均受 **50,000 条累计 Lua 指令上限**、**256 次宿主调用上限**（`MAX_HOST_CALLS_PER_CALL`）与 **64 次词典查询上限**保护。死循环、超配额或抛出未捕获错误会立即触发熔断并在本代内禁用该钩子，避免卡死输入法。沙盒内 `string.rep` / `:rep()` 单次输出上限为 **65,536 字节**（64 KiB）；该限制仅作用于 `string.rep` 调用本身，并非 Lua 分配器级全局内存上限。
+- **累计指令、宿主调用与分配器内存熔断**：每次回调执行均受 **50,000 条累计 Lua 指令上限**、**256 次宿主调用上限**（`MAX_HOST_CALLS_PER_CALL`）与 **64 次词典查询上限**保护；宿主机 `librime-lua` 通过自定义 `lua_Alloc` 仅在沙盒回调内强制限制单次增量内存上限 **8 MiB**（核心词库与形码表不受限），超限触发 `LUA_ERRMEM` 立即熔断禁用并回收内存（`pcall`/`xpcall` 无法吞掉）；另对 `string.rep` / `:rep()` 保留 65,536 字节单次输出快速上限，避免恶意拼接或死循环卡死/耗尽输入法内存。
 - **性能原则**：对不匹配的输入务必在函数入口第一时间 `return nil`（fast-path），耗时扩展优先结合 `nova.request_idle` 在停顿时计算，确保打字单次调用远低于 `5 ms` 预算。
 
 ---

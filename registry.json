@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T12:19:08Z",
+  "updated_at": "2026-12-09T07:04:27Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -150,7 +150,7 @@
       "id": "fuzzy-chuan",
       "type": "algebra",
       "name": "川渝模糊音（n/l + f/h + 平翘舌 + 鼻音）",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_nova_version": "",
       "author": "Nova",
       "license": "GPL-3.0",
@@ -158,8 +158,8 @@
       "homepage": "https://github.com/nova-ime/nova-plugins",
       "package": "dist/fuzzy-chuan.novaplugin",
       "download_url": "",
-      "sha256": "9798d951f798fc0906ac6f5ed6c5f0694c7dccc379034cde6f93e72ba160878a",
-      "size": 1171,
+      "sha256": "32e988c12e48b04960acf9b8d6d24186b0add37c2e36b2a9cb6d831850ce4fc6",
+      "size": 1180,
       "readme": "# 川渝模糊音（`fuzzy-chuan`）\n\n面向全拼用户的川渝方言常见模糊音规则包，开启后无需逐项手动勾选，即可一次性启用双向等价拼写。\n\n## 包含规则（双向生效）\n\n- **鼻边音**：`n` ↔ `l`（如 `ni` ↔ `li`、`nan` ↔ `lan`）\n- **唇齿与舌根擦音**：`f` ↔ `h`（如 `fa` ↔ `ha`、`fei` ↔ `hei`）\n- **平翘舌声母**：`zh` ↔ `z`、`ch` ↔ `c`、`sh` ↔ `s`\n- **前后鼻音韵母**：`an` ↔ `ang`、`en` ↔ `eng`、`in` ↔ `ing`\n\n## 使用说明\n\n在 Nova「插件」窗口安装并开启本插件后，在**全拼模式**下即时生效，整句解码器会自动合并正音与模糊音候选并按语境打分排序。\n"
     },
     {
@@ -182,7 +182,7 @@
       "id": "fuzzy-south",
       "type": "algebra",
       "name": "南方模糊音（平翘舌 + 前后鼻音）",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_nova_version": "",
       "author": "Nova",
       "license": "GPL-3.0",
@@ -190,8 +190,8 @@
       "homepage": "https://github.com/nova-ime/nova-plugins",
       "package": "dist/fuzzy-south.novaplugin",
       "download_url": "",
-      "sha256": "88ae28040344a8970045f503f0285693814a06e1bb9be434317afb46b10512e6",
-      "size": 1055,
+      "sha256": "0101e52fc036e18c1524c13f833c02708ebedb7cc809bd73db8e4fbaf7773cb4",
+      "size": 1065,
       "readme": "# 南方模糊音（`fuzzy-south`）\n\n面向全拼用户的南方常见平翘舌与前后鼻音双向模糊音规则包。\n\n## 包含规则（双向生效）\n\n- **平翘舌声母**：`zh` ↔ `z`、`ch` ↔ `c`、`sh` ↔ `s`\n- **前后鼻音韵母**：`an` ↔ `ang`、`en` ↔ `eng`、`in` ↔ `ing`\n\n## 使用说明\n\n在 Nova「插件」窗口安装并开启本插件后，在**全拼模式**下即时生效，支持整句混合输入平翘舌与前后鼻音并由语言模型按上下文自动选出正确字词。\n"
     },
     {
@@ -421,8 +421,8 @@
     {
       "id": "wubi86",
       "type": "table",
-      "name": "极点五笔 86",
-      "version": "1.0.0",
+      "name": "五笔 86",
+      "version": "1.0.1",
       "min_nova_version": "",
       "author": "KyleBing / Nova",
       "license": "Apache-2.0",
@@ -430,9 +430,9 @@
       "homepage": "https://github.com/nova-ime/nova-plugins",
       "package": "dist/wubi86.novaplugin",
       "download_url": "",
-      "sha256": "194188ce0ef1519fbf78181e2b50c3acedc6e1bb73a2f1b97bc288d4a0bf383d",
-      "size": 540011,
-      "readme": "# 极点五笔 86（`wubi86`）\n\n基于 `KyleBing/rime-wubi86-jidian` 整理的五笔 86 形码方案，结合 Nova 整句解码与本地语言模型重排，支持连打整句与经典四码精确输入。\n\n## 方案特性\n\n- **编码范围**：`a`–`y`（最长码长 `4`），涵盖一级简码、二级简码、单字全码与常用词组。\n- **分号断短码**：默认分隔符为 `;`，连打短码容易与四码词串连时，可按 `;` 明确切分边界。\n- **整句重排**：同码字词自动结合上下文词频与本地语言模型优选，减少手动翻页选重。\n\n## 启用方式\n\n1. 在 Nova「插件」窗口安装并开启「极点五笔 86」。\n2. 在 Nova 设置「输入方式」页切换为「极点五笔 86」即可直接打字。\n"
+      "sha256": "6ac2f5b2a8e5d1ce93af5fc7419183997030ebfb7789895d7b4d65a32c3a6635",
+      "size": 539999,
+      "readme": "# 五笔 86（`wubi86`）\n\n基于 `KyleBing/rime-wubi86-jidian` 整理的五笔 86 形码方案，结合 Nova 整句解码与本地语言模型重排，支持连打整句与经典四码精确输入。\n\n## 方案特性\n\n- **编码范围**：`a`–`y`（最长码长 `4`），涵盖一级简码、二级简码、单字全码与常用词组。\n- **分号断短码**：默认分隔符为 `;`，连打短码容易与四码词串连时，可按 `;` 明确切分边界。\n- **整句重排**：同码字词自动结合上下文词频与本地语言模型优选，减少手动翻页选重。\n\n## 启用方式\n\n1. 在 Nova「插件」窗口安装并开启「五笔 86」。\n2. 在 Nova 设置「输入方式」页切换为「五笔 86」即可直接打字。\n"
     },
     {
       "id": "ziguang",

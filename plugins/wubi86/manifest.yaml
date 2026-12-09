@@ -1,8 +1,8 @@
 id: wubi86
 type: table
-name: 极点五笔 86
+name: 五笔 86
 description: 五笔 86 整句输入方案，支持分号断短码与本地语言模型整句重排
-version: 1.0.0
+version: 1.0.1
 author: KyleBing / Nova
 license: Apache-2.0
 source: KyleBing/rime-wubi86-jidian 84a20e4
@@ -10,5 +10,5 @@ max_code_len: 4
 alphabet: abcdefghijklmnopqrstuvwxy
 delimiter: ";"
 files:
-  README.md: 1643eaee5d80f3fff61ac3264ea8fa67f4f8a1126a07f1bd041c6ef07a4f1a62
+  README.md: 52265869717a86bd28e580c3a2fa34f1fe796d8b97841e88aa97ce11c45c652a
   table.tsv: 6dfbcf7ba93d648b822aa795339119e15d1084796415d413e5207015f2d4386e
