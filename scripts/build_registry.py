@@ -61,6 +61,19 @@ def extract_readme(files: dict, description: str) -> str:
     return text
 
 
+# 插件中心（macOS MarketplaceClient.swift / Windows NovaMarketplace.h）拒绝下载超过此大小的包。
+MAX_PLUGIN_BYTES = 32 * 1024 * 1024            # 非模型插件 32 MiB
+MAX_MODEL_BYTES = 4 * 1024 * 1024 * 1024       # 模型插件 4 GiB
+
+
+def size_error(pid: str, ptype: str, size: int):
+    cap = MAX_MODEL_BYTES if ptype == "model" else MAX_PLUGIN_BYTES
+    if size > cap:
+        return (f"{pid}：包大小 {size:,} 字节超过插件中心下载上限 {cap:,} 字节"
+                f"（{'模型 4 GiB' if ptype == 'model' else '非模型插件 32 MiB'}），上架后用户会下载失败")
+    return None
+
+
 def build_plugin_record(m: dict, files: dict, pkg_rel: str, pkg_bytes: bytes) -> dict:
     pid = str(m.get("id", ""))
     desc = str(m.get("description", ""))
@@ -128,6 +141,10 @@ def load_external_entries(external_path: Path, local_ids: set, errors: list) -> 
         size = item.get("size")
         if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
             errors.append(f"{external_path} ({pid})：size 必须为正整数")
+        else:
+            se = size_error(pid, ptype, size)
+            if se:
+                errors.append(f"{external_path} ({se})")
 
         desc = str(item.get("description", ""))
         records.append({
@@ -222,6 +239,9 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
             continue
 
         pkg_bytes = pkg_path.read_bytes()
+        se = size_error(pid, str(m.get("type", "")), len(pkg_bytes))
+        if se:
+            errors.append(se)
         expected_records.append(build_plugin_record(m, files, pkg_rel, pkg_bytes))
 
     ext_records = load_external_entries(external_path, local_ids, errors)
@@ -323,6 +343,10 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
         pkg_rel = f"dist/{pkg_name}"
         pkg_path = dist_dir / pkg_name
         pkg_bytes = build_deterministic_zip(text, files)
+        se = size_error(pid, str(m.get("type", "")), len(pkg_bytes))
+        if se:
+            print(f"✗ {se}", file=sys.stderr)
+            return 1
         pkg_path.write_bytes(pkg_bytes)
         records.append(build_plugin_record(m, files, pkg_rel, pkg_bytes))
 
