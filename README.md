@@ -6,7 +6,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ---
 
-## 一、官方插件一览（共 32 款）
+## 一、官方插件一览（共 33 款）
 
 | 分类 | 插件 ID | 名称 | 说明 |
 |---|---|---|---|
@@ -32,6 +32,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `pending-punctuation` | 标点暂存 | 标点留在输入框里作为分句边界，整段打完按空格一次上屏（需 Nova 1.0.6+） |
 | **输入增强钩子** | `abbrev-memory` | 英文缩写与选词记忆 | 常用英文缩写双语展开，并按选词频次自动置顶 |
 | | `sp-jianpin` | 双拼简拼解码 | 双拼纯声母简拼与全简混打整词解码 |
+| | `sp-mixed` | 双拼简拼混输 | 双拼里随手只打声母（`wm` 我们、`avwm` 按照我们），参与整句解码；完整双拼不受影响（需 Nova 1.0.6+） |
 | | `sp-typo-adjacent` | 双拼邻键纠错 | 双拼 QWERTY 相邻键误触纠错并同步修码 |
 | | `sp-typo-swap` | 双拼顺序纠错 | 双拼相邻两键顺序颠倒纠错并同步修码 |
 | | `sp-tail-initial` | 末尾声母简拼 | 双拼句末单声母补全常用助词（如 `l→了`、`m→吗`） |
@@ -128,7 +129,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 nova-plugins/
 ├── registry.json                # 插件市场静态索引（客户端直接拉取）
 ├── dist/                        # 确定性打包产物（<id>.novaplugin）
-├── plugins/                     # 32 款官方市场插件源码
+├── plugins/                     # 33 款官方市场插件源码
 ├── examples/                    # 最小入门示例（demo-phrase/dict/theme/keymap/hook）
 ├── scripts/
 │   ├── novaplugin.py            # 官方零依赖插件校验、签名与打包工具
