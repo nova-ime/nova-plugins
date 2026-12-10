@@ -151,7 +151,7 @@ Invalid preset values are ignored silently.
 
 ### Read-only `ctx`
 
-- Fields and methods: `input` (Ziranma code; uppercase letters are aux codes; `V` is the quanpin abbreviation wildcard), `caret_pos`, `is_composing()`, `get_commit_text()`, `get_option(name)`.
+- Fields and methods: `input` (Ziranma code; uppercase letters are aux codes; `V` is the abbreviation wildcard: quanpin abbreviations, and with the 双拼简拼混输 plugin installed also shuangpin abbreviations, including a lone trailing key such as `tadcl` → `tadklV`, whose guessed character sits in the last block together with the word before it), `caret_pos`, `is_composing()`, `get_commit_text()`, `get_option(name)`.
 - `get_property(name)` works only for `nova_tree`, `nova_qp_raw`, `nova_layout`, `nova_layout_type`, `nova_cursor`, `nova_idle_state`, `nova_idle_ms` and `nova_plugins_gen`.
 - Candidate proxies expose `text`, `comment`, `type`, `start`, `_start`, `_end`, `quality` and `preedit`.
 - Writing to `ctx` or a candidate raises an error, and the plugin is disabled.
@@ -197,7 +197,7 @@ Invalid preset values are ignored silently.
   - `code` replaces the **whole input string** when that alt is chosen. It must be lowercase Ziranma code.
   - Duplicates are dropped. `opts.max_alts` defaults to 9 (range 1–9) and counts existing alts.
   - `opts.open_overview` defaults to true. It applies only if no block is already focused or has the overview open.
-  - **It returns `false` and adds nothing** if the input still contains an uppercase letter after removing the full-pinyin abbreviation placeholder `V` (i.e. an aux code), or a backtick, or if any block is `aux` or `typo`.
+  - **It returns `false` and adds nothing** if the input still contains an uppercase letter after removing the abbreviation placeholder `V` (quanpin, or shuangpin with 双拼简拼混输) (i.e. an aux code), or a backtick, or if any block is `aux` or `typo`.
   - An individual alt is dropped if its `to`/`from` is not an integer, is <0 or >#input, or has `from >= to`.
 - `nova.tree.clear(ctx)` requires `override_empty_tree`.
 
