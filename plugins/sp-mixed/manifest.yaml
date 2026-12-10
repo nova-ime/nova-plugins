@@ -7,5 +7,5 @@ license: GPL-3.0
 description: 双拼打字时可以随手只打声母（wm 出「我们」、avwm 出「按照我们」），完整双拼不受影响。
 min_nova: 1.0.6
 files:
-  README.md: 9aa524122648be245f7dea51400f72ae8736a6aafe9819909fa9111e74f8448d
+  README.md: 40aa2d6fbf8732a7e5221d99b3f12afac6e76114ab71029e86d8815d807075ba
   keys.yaml: 42006b257ea8dab23c650edee4bb82795bc80c6301ce5f5ada31635b67be3f32

@@ -1,0 +1,2 @@
+# Show candidates when only one key has been typed in shuangpin.
+sp_single_letter: true

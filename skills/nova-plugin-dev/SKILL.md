@@ -113,7 +113,8 @@ Notes on specific types:
 | `focus` | `tab`, `shift`, `alt`, `ctrl`, `plain` |
 | `resize` | `brackets`, `comma`, `shift` |
 | `pending_punctuation` | `true` only (Nova 1.0.6+, set `min_nova: 1.0.6`): Chinese punctuation keeps the current clause plus the mark in the input box as a pending prefix; Space/Enter commits the whole run, Backspace on an empty input pops the last clause, Esc clears. |
-| `sp_mixed` | `true` only (Nova 1.0.6+, set `min_nova: 1.0.6`): shuangpin + initials in one key stream. When the input cannot be cut into full two-key syllables, segment left to right (a valid pair is a syllable, otherwise one key is an initial); if no two-key-aligned pair is a syllable and every pair of initials matches a two-character word, read every key as an initial. Inputs that are full shuangpin are unchanged. |
+| `sp_mixed` | `true` only (Nova 1.0.6+, set `min_nova: 1.0.6`): shuangpin + initials in one key stream. When the input cannot be cut into full two-key syllables, segment left to right (a valid pair is a syllable, otherwise one key is an initial); if no two-key-aligned pair is a syllable and every pair of initials matches a two-character word, read every key as an initial. Inputs that are full shuangpin are unchanged. A single key next to a user-typed `'` is always read as an initial (`h'd` = h + d). |
+| `sp_single_letter` | `true` only (Nova 1.0.6+, set `min_nova: 1.0.6`): in shuangpin layouts a single typed key no longer hides the candidate panel; the plain completion list is shown (`a` → 啊, 按, 安) and Space commits the first candidate. From the second key on, behaviour is unchanged. |
 
 Invalid preset values are ignored silently.
 
