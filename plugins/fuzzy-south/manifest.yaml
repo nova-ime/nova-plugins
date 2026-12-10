@@ -1,10 +1,10 @@
 id: fuzzy-south
 type: algebra
-name: 南方模糊音（平翘舌 + 前后鼻音）
-description: 南方常见模糊音（平翘舌 zh/z ch/c sh/s 与前后鼻音 an/ang en/eng in/ing 双向等价）
+name: 南方模糊音
+description: 南方常见模糊音：平舌和翘舌（z/zh、c/ch、s/sh）、前后鼻音互通
 version: 1.0.1
 author: Nova
 license: GPL-3.0
 files:
-  README.md: c0e9a26258114427715183acb43f17caa8e7809a53c1cfe42377ecb79f2272c2
+  README.md: 0ebf3c26de19ded7de5fee8f2a3cfad1eca0dc7d2853349dd34dd0ea0df8cd49
   rules.tsv: 46b9071b3ac5126dd797b551ecae2cc13ca802173a9cb9b03d54491311744ce9

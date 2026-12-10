@@ -1,12 +1,12 @@
 id: guobiao
 type: shuangpin
 name: 国标双拼
-description: 国标双拼方案（zh=V、ch=I、sh=U，零声母以 A 引导）
+description: 国标双拼（zh 在 V、ch 在 I、sh 在 U）
 version: 1.0.0
 author: amzxyz（万象拼音）
 license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.1.8 wanxiang_algebra.yaml base:（scripts/shuangpin_table.py 转换）
 files:
-  README.md: 026502cc8f1cdc6ecb4762821e53bb8ba5b80cc3239ce61fa9a8a24a989a3922
+  README.md: 77434d2673138f59adc785d5c59151711adbda6b97276a6fffb82fe2d25d4bdd
   keys.tsv: 825b0aace830a712c6564c7aa76ecf19fc05e5f4dba0afad72d3e7ff04c8340f

@@ -1,11 +1,11 @@
 id: sp-jianpin
 type: hook
-name: 双拼简拼解码
+name: 双拼简拼
 version: 1.0.0
 author: Nova
 license: MIT
 min_nova: 1.0.6
-description: 双拼声母简拼整词解码，支持纯声母简拼与全音节混打自动查词
+description: 双拼只打声母也能出词（如 wm 出「我们」），也可以声母和完整音节混着打；简拼出的词放在备选里，不改首选
 files:
-  README.md: e97ddd1a6072a4491e7b7e76e780a19f6752f77ed4caa283e67734a28119c0f6
+  README.md: 9c28d90462c9d8f6276dd7183de0d12525fe7fb7bbf2a3f1257e4d121fa2c719
   hook.lua: a95db22ec3ab94fe6c92e06478d9167801fa6ec75c829e6a62db5a0613f5a82c

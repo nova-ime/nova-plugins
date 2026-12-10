@@ -4,12 +4,12 @@
 
 ## 两种推理模式（由 GGUF 文件决定）
 
-Nova 加载 `model.gguf` 后，按文件里的模型结构和词表自动选择推理方式。manifest 里的 `arch` 只在插件管理器里显示，不影响选择；分词器也从 GGUF 文件里读，不需要另带 `tokenizer.json`。
+Nova 加载 `model.gguf` 后，按文件里的模型结构和词表自动选择推理方式。manifest 里的 `arch` 只作记录，插件中心不显示，也不影响选择；分词器也从 GGUF 文件里读，不需要另带 `tokenizer.json`。
 
 - **模式 A：字对齐束搜索（快）**。词表里每个汉字是一个 token，可以另带一批 ASCII 的 BPE token。gpt2-chinese，以及「单字 + ASCII BPE」词表的 Llama 结构小模型属于这一类。每按一个键的计算量最少，速度和准确率最好。
 - **模式 B：整句重排（通用）**。通用 BPE / SentencePiece 词表（Qwen2.5、Qwen3、Qwen3.5、MiniCPM、Llama-3.2 等），以及 Qwen3.5 这类混合结构。词表里的 token 不和汉字一一对应，Nova 用整句重排的方式打分，不必改词表就能用。
 
-`arch` 字段建议照实填写，方便用户在插件管理器里看到模型结构。可选值：
+`arch` 字段可以不写；写的话照实填写，只作记录。可选值：
 
 | `arch` | 典型模型 |
 | --- | --- |

@@ -6,8 +6,8 @@ author: amzxyz（万象拼音）
 license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.1.8 wanxiang_algebra.yaml base:（scripts/shuangpin_table.py 转换）
-description: 蓝天双拼方案（zh=V、ch=I、sh=U；den 与 dia 同键，打不出 den）
+description: 蓝天双拼（zh 在 V、ch 在 I、sh 在 U；den 和 dia 同键，打不出 den）
 unreachable: [den]
 files:
-  README.md: 79e1a65b726b746e32a4dafb703c8bedbea5a8d8efcdda8e625d1c76d9c42677
+  README.md: fb63d22a7d1b4ee4ea991e736b6315b1746b172ed717bfafc81670f1b4703534
   keys.tsv: 0472ae47b47932e2db2152cefbcc32c8f66bf0d748992eebf0ae24d1f486efef

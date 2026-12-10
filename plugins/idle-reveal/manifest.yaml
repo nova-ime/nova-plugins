@@ -1,14 +1,14 @@
 id: idle-reveal
 type: hook
-name: 备选停顿显示
+name: 停顿后显示备选
 version: 1.0.0
 author: Nova
 license: MIT
 min_nova: 1.0.6
-description: 控制简拼、纠错与缩写等扩展备选的停顿显示时机，打字过程中保持界面清爽
+description: 简拼、纠错、英文缩写这些额外备选，停顿一会儿再显示，打字时面板不来回跳
 settings:
-  auto_show: {type: bool, label: "自动显示新增备选", default: true}
-  idle_sec: {type: slider, label: "停顿时间", min: 0, max: 5, step: 0.5, default: 2, unit: "秒", hint: "停下打字后显示新增的简拼、纠错及缩写备选，0 秒立即显示。关闭自动显示后，点击词块或用 Tab 选词时才提供。普通候选不受影响。"}
+  auto_show: {type: bool, label: "自动显示额外备选", default: true}
+  idle_sec: {type: slider, label: "停顿时间", min: 0, max: 5, step: 0.5, default: 2, unit: "秒", hint: "停下打字多久后显示简拼、纠错和英文缩写备选，设为 0 秒就是立刻显示。关掉自动显示后，只有点词块或按 Tab 选词时才显示。普通候选不受影响。"}
 files:
-  README.md: 4100c5a706b6e573db2590626ac2d2c51086a9cf40f7e068babc00ea26b314ee
+  README.md: 93247e464910be9c839483fd749b396fa55531f8afb9005224ffc4b087fc37db
   hook.lua: ba5939e995f7e7e3f5a7163db3fbe512501908bf746d48702b5239eba0cda62e

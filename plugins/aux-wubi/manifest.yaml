@@ -1,7 +1,7 @@
 id: aux-wubi
 type: aux
 name: 五笔
-description: 五笔字根辅助码表，按首末字根提供全拼与双拼单字重码筛选
+description: 五笔辅助码：用字的首、末字根挑出想要的字
 label: 五笔
 version: 1.0.0
 author: amzxyz（万象拼音）
@@ -9,5 +9,5 @@ license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.2.1 wubi-fuzhu（scripts/wanxiang/aux_tables.py aux）
 files:
-  README.md: 329952bab68ad02b1a8df59d15ca214867601621b7db4f3796abde70f77821d0
+  README.md: 379744b479f127392023f8b10d8334b713e1acf0f798e98dd1e1632ec5db5327
   codes.tsv: ef4d653842192dbf810f3d9427ddee3a2255201ab8b01cc3c38663508cd1e18b

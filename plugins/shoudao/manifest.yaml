@@ -6,8 +6,8 @@ author: shoudaoshuangpin
 license: CC-BY-4.0
 homepage: https://shoudaoshuangpin.github.io/
 source: 无
-description: 首道双拼方案（zh=V、ch=I、sh=E；den 与 dia 同键，打不出 den）
+description: 首道双拼（zh 在 V、ch 在 I、sh 在 E；den 和 dia 同键，打不出 den）
 unreachable: [den]
 files:
-  README.md: 2dd6bc37a692c87293631678ecb1fd0c56f2adc52d0b21023f510f4a8029b220
+  README.md: 5e4f5f67a3f3a6d7a61be0c1b1bc2052e5c7db3d4abe9be7184353615078e793
   keys.tsv: f21097f4ce36a5ffd8e5a9268be0a9b20aa9357eb09f10389c0d1e425556332b

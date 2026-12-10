@@ -1,7 +1,7 @@
 id: wubi86
 type: table
 name: 五笔 86
-description: 五笔 86 整句输入方案，支持分号断短码与本地语言模型整句重排
+description: 五笔 86 整句输入：用分号断开短码，整句按上下文挑字
 version: 1.0.1
 author: KyleBing / Nova
 license: Apache-2.0
@@ -10,5 +10,5 @@ max_code_len: 4
 alphabet: abcdefghijklmnopqrstuvwxy
 delimiter: ";"
 files:
-  README.md: 52265869717a86bd28e580c3a2fa34f1fe796d8b97841e88aa97ce11c45c652a
+  README.md: 1637472b54fbef7927581d0ace748aeecfd232bcd150b07c2d404a6907c20e5a
   table.tsv: 6dfbcf7ba93d648b822aa795339119e15d1084796415d413e5207015f2d4386e

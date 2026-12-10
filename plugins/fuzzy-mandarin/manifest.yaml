@@ -1,10 +1,10 @@
 id: fuzzy-mandarin
 type: algebra
 name: 普通话常见模糊音
-description: 平翘舌 zh/z ch/c sh/s、前后鼻音 an/ang en/eng in/ing 及 n/l 双向模糊音
+description: 平舌和翘舌（z/zh、c/ch、s/sh）、前后鼻音（an/ang、en/eng、in/ing）、n 和 l 互通
 version: 1.0.0
 author: Nova
 license: MIT
 files:
-  README.md: 3a5e9a269aec136f8fd8de9c7c6a9001be1e52166b5c2d9057da727c91d0cc38
+  README.md: cac5214a2d8d3688ca0c335c513d80353f58d3c7f7f71eab95d30c07720d0ae3
   rules.tsv: 27816fbd0838845f172733699b25166f4fb955f5f04f99791a5e52edf00210e9

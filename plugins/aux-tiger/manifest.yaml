@@ -1,7 +1,7 @@
 id: aux-tiger
 type: aux
 name: 虎码
-description: 虎码两分形码辅助码表，用于全拼与双拼单字重码精准筛选
+description: 虎码辅助码：按字形取码，快速挑出想要的字
 label: 虎码
 version: 1.0.0
 author: amzxyz（万象拼音）
@@ -9,5 +9,5 @@ license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.2.1 tiger-fuzhu（scripts/wanxiang/aux_tables.py aux）
 files:
-  README.md: 69bb977edf1d207dd9e73a32b016c329b97c2b6d86419e506e5efac13a70340c
+  README.md: 9ca3f6b98f77a3b9c20fc844748a35a4d97fb05eaa6e473558a3c720ca9ed443
   codes.tsv: 219025eafcd83176ccb9995ae57a72e9bfbc55012ccb13e39de758c6dca1f2f6

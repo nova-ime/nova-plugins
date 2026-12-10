@@ -5,9 +5,9 @@ version: 1.0.0
 author: Nova
 license: LGPL-3.0
 min_nova: 1.0.6
-description: 打 o 或 / 加分类名出特殊符号，如 ofh 符号、osx 数学、ojt 箭头、oxl 希腊字母，共 165 类
+description: 打 o 加分类名出特殊符号（也可以改成 /），如 ofh 符号、osx 数学、ojt 箭头、oxl 希腊字母，共 165 类
 settings:
   lead: {type: select, label: "前导键", options: "o:o 键（如 ofh）|slash:/ 键（如 /fh，/ 不再直接出顿号）", default: "o", hint: "选 / 时，/ 后面接不上任何分类就先上屏顿号，再照常打字"}
 files:
-  README.md: 1788806ea0c7ba0b3babe4cd478de6803fab5ef738cef88fabc21700f0ec451a
+  README.md: 0ba604c1ca5f1ce4e7dd23514e841f2a4e58103cbe85ee8bba15b0b0b1b6812f
   symbols.yaml: a7d22a32a1f474a8485a743dac50295a601cd6b0226e596ca20778eb03f87b9c

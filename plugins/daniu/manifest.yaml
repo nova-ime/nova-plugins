@@ -6,8 +6,8 @@ author: amzxyz（万象拼音）
 license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.1.8 wanxiang_algebra.yaml（scripts/shuangpin_table.py 转换）
-description: 大牛双拼方案（手感均衡布局；den 与 dia 同键，打不出 den）
+description: 大牛双拼（den 和 dia 在同一个键上，打不出 den）
 unreachable: [den]
 files:
-  README.md: e676d41a6bee7c6364d8b91b81ab4cb86603103c9fa77a1bd638e10fc59425e3
+  README.md: 9c8c0ad4c76f6dbdfe55c57e4f85e23a111b04bca0f4a87d1d4fab33b1a26403
   keys.tsv: a116332b7f45559266744f9684f0ea4e201729eb988f5aada85262937fb6d5f2

@@ -69,7 +69,7 @@ Extra manifest keys allowed per type (anything else is an error):
 Notes on specific types:
 
 - **Model:** the engine only receives `model.gguf`, `tau` (default 0.075: blocks whose share is below it are shown orange), `repick_tau` (default 0.2: rewrite a block when its share is below this and another text has a larger share) and `reranker_weight` (0–5, default 1.0, rerankers only: scales the reranker's share of the fused score; >1 trusts the reranker more, <1 trusts the main model more, 0 turns reranking off).
-  - `arch` and `eval` are only displayed. `tokenizer`, `context`, `charmap` and `rare` are unused: the tokenizer comes from the GGUF.
+  - `eval` is only displayed. `arch` is only recorded: the plugin centre does not show it. `tokenizer`, `context`, `charmap` and `rare` are unused: the tokenizer comes from the GGUF.
   - The inference mode is chosen from the GGUF. A char-aligned vocabulary gives mode A (fast). General BPE vocabularies and hybrid models give mode B (sentence rerank).
   - Model plugins are off by default. Only one primary and one reranker can be enabled.
 - **Phrase and punct:** templates `{{date}} {{date_cn}} {{time}} {{time_sec}} {{weekday}} {{year}} {{month}} {{day}} {{timestamp}} {{date_slash}} {{date_compact}} {{date_md_cn}} {{date_zh}} {{time_cn}} {{weekday_short}}` are expanded when the candidate is generated and can be combined (`{{date}} {{time}}`). Since 1.0.6 Nova has no built-in symbol tables, dates or emoji; those are the market plugins `symbols`, `datetime`, `emoji`.

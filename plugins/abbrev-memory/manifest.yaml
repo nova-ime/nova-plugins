@@ -5,8 +5,8 @@ version: 1.0.0
 author: Nova
 license: MIT
 min_nova: 1.0.6
-description: 中英混输常用英文缩写展开与选词频次记忆，自动将常选缩写候选置顶
+description: 中英混输时，打常用英文缩写可以选完整写法；选得多的会排到前面
 files:
-  README.md: 9e26abedd42a7272ae6eb58dc50c2d93050e7581e6c4c5b0f3f0291c32672d4c
+  README.md: f9d0feec5a6175e0e03ea00a60112f662fdb800375ace87b66d8834c1424d8b9
   abbrevs.tsv: e9d6e317ea2e71b445a1e84c48365cfc7f4df895b04f9ad4eae3396b8fab9af3
   hook.lua: 190350cd385274e2d4c42ecd11b837af80612618607fa44f3425897310d4a6f2

@@ -1,10 +1,10 @@
 id: keymap-vim
 type: keymap
 name: Vim 光标键位
-description: Vim 风格编辑键位：Ctrl+H/L 切换焦点词块，Ctrl+J/K 逐字母移动光标
+description: Vim 风格键位：Ctrl+H/L 在词块之间切换，Ctrl+J/K 逐个字母移光标
 version: 1.0.0
 author: Nova
 license: GPL-3.0
 files:
-  README.md: cfecb50086b8c7844d95b9ee8b968c69ad1618ace896fe9213002affdb11f4dd
+  README.md: d3eeb775f84caa587260bf95ddafaf21b0ac10acc29641e3a6b756899c503316
   keys.yaml: 5cd63aef7db82409dcea78c421eaaa8c58676f5c0fe8b6d9d585b5445be4839b

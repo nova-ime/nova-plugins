@@ -5,13 +5,13 @@ version: 1.0.0
 author: Nova
 license: MIT
 min_nova: 1.0.6
-description: 输入 R + 金额（如 R123.45）自动转为规范人民币大写，支持小键盘与多种中文数字格式
+description: 打 R 加金额（如 R123.45）出人民币大写，也可以选中文数字写法，小键盘也能用
 settings:
-  prefix: {type: select, label: "触发前缀", options: "R:R（默认，如 R123.45）|V:V（如 V123.45）|U:U（如 U123.45）", default: "R", hint: "输入大写前缀字母加数字触发，空格上屏大写，回车原样上屏"}
-  yuan_char: {type: select, label: "金额主单位", options: "yuan:元（国家通用规范）|yuan_trad:圆（传统票据写法）", default: "yuan"}
+  prefix: {type: select, label: "开头字母", options: "R:R（默认，如 R123.45）|V:V（如 V123.45）|U:U（如 U123.45）", default: "R", hint: "打大写的开头字母加金额，空格上屏大写金额，回车上屏原来的字母和数字"}
+  yuan_char: {type: select, label: "金额单位", options: "yuan:元（现行规范写法）|yuan_trad:圆（传统票据写法）", default: "yuan"}
   with_rmb: {type: bool, label: "首选默认带「人民币」前缀", default: false, hint: "开启后「人民币…」排第一位，不带前缀的版本排第二位（按 ↓ 切换）"}
   jiao_zheng: {type: bool, label: "到「角」为止时末尾加「整」", default: true, hint: "如 12.50 输出「壹拾贰元伍角整」；关闭则输出「壹拾贰元伍角」"}
-  extra_formats: {type: bool, label: "附带中文数字备选", default: true, hint: "在金额大写后附加中文小写（一百二十三点四五）与纯大写数字（壹佰贰拾叁点肆伍）"}
+  extra_formats: {type: bool, label: "同时给出中文数字写法", default: true, hint: "在金额大写后附加中文小写（一百二十三点四五）与纯大写数字（壹佰贰拾叁点肆伍）"}
 files:
-  README.md: 206c4ed5586e56f730ba9f26cfedf6dd40f66d4d97298b41d0138e78f52ee3c1
+  README.md: 338b9eb586639c7b069ac006d5b6b16f71f0376fcbde3af079957052843b6346
   hook.lua: 4feda1176e912e8c00fff9c53aa43a8923690d941275d92168a58ff11f86df85

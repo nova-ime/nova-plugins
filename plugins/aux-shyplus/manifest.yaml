@@ -1,7 +1,7 @@
 id: aux-shyplus
 type: aux
 name: 首右+
-description: 首右+ 进阶形码辅助码表，优化部件离散度以降低重码率
+description: 首右+ 辅助码：首右的改进版，重码更少
 label: 首右+
 version: 1.0.0
 author: amzxyz（万象拼音）
@@ -9,5 +9,5 @@ license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.2.1 shyplus-fuzhu（scripts/wanxiang/aux_tables.py aux）
 files:
-  README.md: a7b35bce955ddc7afec5f77846caa46b0c39d1e46ac22efc5a41bf0062063f59
+  README.md: 211465c6bc04984502750eff5d20707aa6db1828a365df9acd2d497b73aa5a1f
   codes.tsv: 50de23e9b7f328c4f65138348a4fe5ac974bbe1eaa55855af6588099c087aabf

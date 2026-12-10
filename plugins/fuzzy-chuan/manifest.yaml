@@ -1,10 +1,10 @@
 id: fuzzy-chuan
 type: algebra
-name: 川渝模糊音（n/l + f/h + 平翘舌 + 鼻音）
-description: 川渝地区常见模糊音（n/l、f/h、平翘舌 zh/z ch/c sh/s 及前后鼻音双向等价）
+name: 川渝模糊音
+description: 川渝常见模糊音：n 和 l、f 和 h、平舌和翘舌（z/zh、c/ch、s/sh）、前后鼻音互通
 version: 1.0.1
 author: Nova
 license: GPL-3.0
 files:
-  README.md: 7abcae6d8049177d66df95d676b79cd6d6745f87959963d870f9fb4f6bfd1ff0
+  README.md: d5456dd0b619e5390791494c89450268c401edeb0ea2dcca6ee621be0cdc7fad
   rules.tsv: 5db63b0a010598a5741dd0e41c60c81c6d6de66c0e3a81905c78472ecc3b50ec

@@ -1,11 +1,11 @@
 id: sp-single-letter
 type: keymap
-name: 双拼单字母候选
+name: 双拼单键出字
 version: 1.0.0
 author: Nova
 license: GPL-3.0
-description: 双拼只打一个字母时也显示候选（a 出「啊」、n 出「你」），按空格上屏。
+description: 双拼只打一个字母也出字（a 出「啊」、n 出「你」），按空格上屏
 min_nova: 1.0.6
 files:
-  README.md: 2239ae626bf32835e4ded6153e923eea7b7e92d63ee09233d0fe202e270e9616
+  README.md: 000ae8e4d55f12654a09805d765a5f3763d011d3934fe05e652d86ae91ad72bf
   keys.yaml: d2fb3492ea0fac930851518546d56554b5ab67a71c776f9e20eae2270c0eab79

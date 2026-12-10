@@ -1,12 +1,12 @@
 id: sp-tail-initial
 type: hook
-name: 末尾声母简拼
+name: 句末声母出字
 version: 1.0.1
 author: Nova
 license: MIT
 min_nova: 1.0.6
 capabilities: override_empty_tree
-description: 双拼句末单声母补全常用助词与单字（如 l→了、d→的、m→吗、n→呢、b→吧）
+description: 双拼句末只打一个声母，补出常用字（如 l 出「了」、d 出「的」、m 出「吗」、n 出「呢」、b 出「吧」）
 files:
-  README.md: 38e562be55e26f6a009b645d25d0fd878a252cc419c75e427d531cf5dddb5af0
+  README.md: 0c6cdca2411580ddece9e2ba2da0d0b5675ccbe54c0ee824d79cf4e78ad5ee94
   hook.lua: 7b10df18da0125a8c1005bc17381a048b72c23ca157aade5971be9617a73d88e

@@ -1,12 +1,12 @@
 id: pyjj
 type: shuangpin
 name: 拼音加加双拼
-description: 拼音加加双拼方案（zh=V、ch=U、sh=I，零声母以 O 引导）
+description: 拼音加加双拼（zh 在 V、ch 在 U、sh 在 I，零声母用 O 开头）
 version: 1.0.0
 author: amzxyz（万象拼音）
 license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.1.8 wanxiang_algebra.yaml（scripts/shuangpin_table.py 转换）
 files:
-  README.md: 6b4356a6e491457cac4fec84d69f2459140f64467627e687ab670dc869dc7600
+  README.md: 8d2714c6b02f3b31a3d32f57fb3c839ad480417c711232c8c13fda2061add1c8
   keys.tsv: cf21f949ce16defc850f3bf93a74de46c097b9dbc898e6d6f2a45ec181aaf990

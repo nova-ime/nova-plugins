@@ -1,11 +1,11 @@
 id: keymap-emacs
 type: keymap
 name: Emacs 编辑键位
-description: Emacs 风格编辑键位：Ctrl+B/F/A/E 移光标，Ctrl+H/D/K/T/G 删改字母，Alt+F/B 跳词块，Alt+D/Alt+退格删词块
+description: Emacs 风格键位：Ctrl+B/F/A/E 移光标，Ctrl+H/D/K/T/G 删改字母，Alt+F/B 换词块，Alt+D 或 Alt+退格删词块
 version: 1.0.0
 author: Nova
 license: GPL-3.0
 min_nova: 1.0.6
 files:
-  README.md: 3b294e32a131d045d897d87e57b6d0858d97566e841e199ce897a4247331dea9
+  README.md: da9b6ef78d02bc04d977d7fca495cd1eddc33fcef89bff83e2d425ad8b607bc0
   keys.yaml: 28e620d3f1d0d137b6f8f8f2f887ac50282e6f838d49585ea07aa9d18f2f2092

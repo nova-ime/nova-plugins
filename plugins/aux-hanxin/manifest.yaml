@@ -1,7 +1,7 @@
 id: aux-hanxin
 type: aux
 name: 汉心码
-description: 汉心码形码辅助码表，用于全拼与双拼单字重码快速筛选
+description: 汉心码辅助码：在全拼、双拼后面加形码，快速挑出想要的字
 label: 汉心
 version: 1.0.0
 author: amzxyz（万象拼音）
@@ -9,5 +9,5 @@ license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.2.1 hanxin-fuzhu（scripts/wanxiang/aux_tables.py aux）
 files:
-  README.md: e09e240e72945609c0b5161c9a322a391843bfd89d3cee25f62d475725870055
+  README.md: 091949e35f3fc3a8da22255953669dcefc81e3fd1d8c4ec7c3f122178817a985
   codes.tsv: 2e32cb965aa5a2227023105813e90a7d40051b15e9d114df5ffda88cc13d5032

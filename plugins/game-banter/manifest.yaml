@@ -6,12 +6,12 @@ author: Nova
 license: MIT
 min_nova: 1.0.6
 capabilities: clear_composition
-description: 一键发送高情商对线回怼或团战信号，零违禁词防禁言，支持 F8 直发与 odx 编码选词
+description: 游戏里按快捷键（默认 F8）一键发出对线语录或团战信号，也可以打 odx 选句；不带脏字，不容易被禁言
 settings:
-  hotkey: {type: select, label: "一键直发热键", options: "f8:F8 键（默认）|f9:F9 键|f7:F7 键|none:仅编码触发（不占功能键）", default: "f8", hint: "在英雄联盟等游戏按回车打开聊天框后，按一下热键直接上屏一条不重复语录"}
-  mode: {type: select, label: "默认语录风格", options: "witty:高情商阴阳（无脏字防禁言）|team:团战战术信号|encourage:夸夸队友心态局", default: "witty"}
-  remember_fav: {type: bool, label: "记忆选过的语录并优先排列", default: true}
+  hotkey: {type: select, label: "一键发送快捷键", options: "f8:F8 键（默认）|f9:F9 键|f7:F7 键|none:不用快捷键，只打 odx 选句", default: "f8", hint: "在游戏里按回车打开聊天框后，按一下快捷键，直接打出一条和上一条不重复的语录"}
+  mode: {type: select, label: "默认语录风格", options: "witty:高情商阴阳（不带脏字）|team:团战信号|encourage:夸队友、稳心态", default: "witty"}
+  remember_fav: {type: bool, label: "选过的语录排到前面", default: true}
 files:
-  README.md: 1d752b0ff84a658325284b7a69596135c517c6cf9edf8333a159080e35ca864e
+  README.md: 37bc26b727bf56c2e26119a07baedf9d1a49669d1627ca81f7c39918c6a7bcf5
   hook.lua: 778c26bed5af229f09d3ba29a6b9e78e27101b814a2b66f5432daac2ee303bb5
   lines.tsv: c7a6f1b5cf28b1c27cb4a1786a10afb25ae110249e6c947651f53d471f786d8b

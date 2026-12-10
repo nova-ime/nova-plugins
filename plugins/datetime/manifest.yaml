@@ -9,5 +9,5 @@ description: 打 orq 出今天日期、osj 出现在时间、oxq 出星期，多
 settings:
   lead: {type: select, label: "前导键", options: "o:o 键（如 orq）|slash:/ 键（如 /rq，/ 不再直接出顿号）", default: "o", hint: "选 / 时，/ 后面接不上任何分类就先上屏顿号，再照常打字"}
 files:
-  README.md: 08edf696de9b6775cacd13e96ca33b7a858e9a8598bfd719414928c7af3d57a5
+  README.md: 1d940bb20bb107b001300e6429efca4033b79580bc195b9eed9c157054e26792
   symbols.yaml: a113c876de9c157a8d4c7e6e75423ae4931635642cc3688d1a13a9fca1202dc9

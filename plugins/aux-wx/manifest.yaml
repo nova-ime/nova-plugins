@@ -1,7 +1,7 @@
 id: aux-wx
 type: aux
 name: 万象形码
-description: 万象形码辅助码表，覆盖常用与生僻汉字的双字母形码筛选
+description: 万象形码辅助码：两个字母的形码，常用字和生僻字都能挑
 label: 万象
 version: 1.0.0
 author: amzxyz（万象拼音）
@@ -9,5 +9,5 @@ license: CC-BY-4.0
 homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.2.1 wx-fuzhu（scripts/wanxiang/aux_tables.py aux）
 files:
-  README.md: a9a88fc64fd68a9817f8efa8a1ccdb960405878918a491266fa2d851831bb40e
+  README.md: 41f21e90ee1fec40caf0cb5ff98380ffccdfa51054ed82392b429f657da627c4
   codes.tsv: 6243a8f9ad8a0e236cb5b6ec498adb00b7bd365f69de96c658d2710c66f1c93e
