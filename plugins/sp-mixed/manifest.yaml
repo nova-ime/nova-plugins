@@ -4,8 +4,8 @@ name: 双拼简拼混输
 version: 1.0.0
 author: Nova
 license: GPL-3.0
-description: 双拼打字时可以随手只打声母（wm 出「我们」、avwm 出「按照我们」），两个键想按声母读时用 ' 隔开；完整双拼不受影响
+description: 双拼打字时可以随手只打声母（wm 出「我们」、avwm 出「按照我们」、句末 tadcl 出「他到了」），两个键想按声母读时用 ' 隔开；完整双拼不受影响
 min_nova: 1.0.6
 files:
-  README.md: 4a2b575a81b86792874639a44a744d4a492a3e9b5e4a8677ab67ba9042cf2069
+  README.md: 58277fd2489cbf4f47225339b6bd3077f3858112698e829768a26eb2dbd03dd8
   keys.yaml: 42006b257ea8dab23c650edee4bb82795bc80c6301ce5f5ada31635b67be3f32
