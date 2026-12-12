@@ -50,8 +50,8 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 | 模型 ID | 名称 | 体积 | 整句准确率（eval1） | 说明 |
 |---|---|---|---|---|
-| `nova-1-lite` | Nova-1 Lite | 约 63 MB | 76.7% | 最快，适合轻薄本和配置较低的电脑 |
-| `nova-1-large` | Nova-1 Large | 约 290 MB | 86.5% | 更准，需要较高算力 |
+| `nova-1-lite` | Nova-1 Lite | 约 63 MB | 80.1% | 最快，适合轻薄本和配置较低的电脑 |
+| `nova-1-large` | Nova-1 Large | 约 290 MB | 86.1% | 更准，需要较高算力 |
 | `nova-1-ultra` | Nova-1 Ultra | 约 880 MB | 88.9% | 最准，需要高算力和充裕内存 |
 
 ---

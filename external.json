@@ -13,7 +13,7 @@
       "download_url": "https://github.com/nova-ime/nova-model/releases/download/nova-1/nova-1-lite.novaplugin",
       "sha256": "a40a601db4da9eb63765c602923c8cc4dd00fbb4171413890bc9de6859d95206",
       "size": 63328108,
-      "readme": "# Nova-1 Lite\n\nNova-1 里最快、最小的一档，约 63 MB。打字时模型几乎不占时间，适合轻薄本、配置较低的电脑，或者想省电的时候用。准确率比随包内置的 Nova-1 略低。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文完全一致才算对：\n\n| 档位 | 整句准确率 |\n|---|---|\n| **Nova-1 Lite** | **76.7%** |\n| Nova-1（内置） | 80.6% |\n| Nova-1 Large | 86.5% |\n| Nova-1 Ultra | 88.9% |\n\n每键耗时（M4 Max 实测，中位数）：0.1 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
+      "readme": "# Nova-1 Lite\n\nNova-1 里最快、最小的一档，约 63 MB。打字时模型几乎不占时间，适合轻薄本、配置较低的电脑，或者想省电的时候用。准确率比随包内置的 Nova-1 略低。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文一致才算对（他 / 她 / 它、的 / 地 / 得 不区分），数字为 Nova 1.0.6 实测：\n\n| 档位 | 整句准确率 |\n|---|---|\n| **Nova-1 Lite** | **80.1%** |\n| Nova-1（内置） | 82.9% |\n| Nova-1 Large | 86.1% |\n| Nova-1 Ultra | 88.9% |\n\n每键耗时（M4 Max 实测，中位数）：0.1 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
     },
     {
       "id": "nova-1-large",
@@ -28,7 +28,7 @@
       "download_url": "https://github.com/nova-ime/nova-model/releases/download/nova-1/nova-1-large.novaplugin",
       "sha256": "31f9a395276a2541218f6f3d9f4e6c9b80dd7e5e945b8758301cd3f5a2378539",
       "size": 297611549,
-      "readme": "# Nova-1 Large\n\n比随包内置的 Nova-1 明显更准，约 290 MB。需要较高算力，配置一般的电脑打长句可能会卡，觉得慢可以换回内置 Nova-1 或 Lite。\n\n> **需要较高算力。** Mac 推荐用最新的 M 系列芯片，会用显卡加速；Windows 版暂时用处理器计算，推荐较新的高性能处理器，显卡加速会在后续版本加入。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文完全一致才算对：\n\n| 档位 | 整句准确率 |\n|---|---|\n| Nova-1 Lite | 76.7% |\n| Nova-1（内置） | 80.6% |\n| **Nova-1 Large** | **86.5%** |\n| Nova-1 Ultra | 88.9% |\n\n每键耗时（M4 Max 实测，用显卡计算，中位数）：7.9 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
+      "readme": "# Nova-1 Large\n\n比随包内置的 Nova-1 明显更准，约 290 MB。需要较高算力，配置一般的电脑打长句可能会卡，觉得慢可以换回内置 Nova-1 或 Lite。\n\n> **需要较高算力。** Mac 推荐用最新的 M 系列芯片，会用显卡加速；Windows 版暂时用处理器计算，推荐较新的高性能处理器，显卡加速会在后续版本加入。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文一致才算对（他 / 她 / 它、的 / 地 / 得 不区分），数字为 Nova 1.0.6 实测：\n\n| 档位 | 整句准确率 |\n|---|---|\n| Nova-1 Lite | 80.1% |\n| Nova-1（内置） | 82.9% |\n| **Nova-1 Large** | **86.1%** |\n| Nova-1 Ultra | 88.9% |\n\n每键耗时（M4 Max 实测，用显卡计算，中位数）：7.9 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
     },
     {
       "id": "nova-1-ultra",
@@ -43,7 +43,7 @@
       "download_url": "https://github.com/nova-ime/nova-model/releases/download/nova-1/nova-1-ultra.novaplugin",
       "sha256": "a6ae91b05486ffee74a652395c7b42202cdce0734259e37e2658476128088629",
       "size": 909271429,
-      "readme": "# Nova-1 Ultra\n\nNova-1 里最准的一档，约 880 MB。需要高算力和充裕内存，配置一般的电脑打长句会卡，觉得慢可以换成 Large、内置 Nova-1 或 Lite。\n\n> **需要较高算力。** Mac 推荐用最新的 M 系列芯片，会用显卡加速；Windows 版暂时用处理器计算，推荐较新的高性能处理器，显卡加速会在后续版本加入。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文完全一致才算对：\n\n| 档位 | 整句准确率 |\n|---|---|\n| Nova-1 Lite | 76.7% |\n| Nova-1（内置） | 80.6% |\n| Nova-1 Large | 86.5% |\n| **Nova-1 Ultra** | **88.9%** |\n\n每键耗时（M4 Max 实测，用显卡计算，中位数）：8.4 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
+      "readme": "# Nova-1 Ultra\n\nNova-1 里最准的一档，约 880 MB。需要高算力和充裕内存，配置一般的电脑打长句会卡，觉得慢可以换成 Large、内置 Nova-1 或 Lite。\n\n> **需要较高算力。** Mac 推荐用最新的 M 系列芯片，会用显卡加速；Windows 版暂时用处理器计算，推荐较新的高性能处理器，显卡加速会在后续版本加入。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文一致才算对（他 / 她 / 它、的 / 地 / 得 不区分），数字为 Nova 1.0.6 实测：\n\n| 档位 | 整句准确率 |\n|---|---|\n| Nova-1 Lite | 80.1% |\n| Nova-1（内置） | 82.9% |\n| Nova-1 Large | 86.1% |\n| **Nova-1 Ultra** | **88.9%** |\n\n每键耗时（M4 Max 实测，用显卡计算，中位数）：8.4 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
     }
   ]
 }
