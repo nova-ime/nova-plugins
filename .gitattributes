@@ -1,0 +1,2 @@
+# Plugin manifests seal file bytes; do not rewrite line endings at checkout.
+plugins/keymap-letter-cursor/* -text

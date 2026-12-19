@@ -250,7 +250,7 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
     local_ids = set()
 
     for pdir in plugin_dirs:
-        m, files, _, errs, warnings = validate_one_dir(pdir, syllables, base_chars)
+        m, files, manifest_text, errs, warnings = validate_one_dir(pdir, syllables, base_chars)
         pid = str(m.get("id") or pdir.name)
         local_ids.add(pid)
         if errs:
@@ -276,6 +276,10 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
             continue
 
         pkg_bytes = pkg_path.read_bytes()
+        # 源码改了但没重建 dist 时必须失败：用当前源码重建一次再逐字节比对。
+        if build_deterministic_zip(manifest_text, files) != pkg_bytes:
+            errors.append(f"{pkg_rel}: 与当前源码重建的结果不一致，请重新构建 dist")
+            continue
         se = size_error(pid, str(m.get("type", "")), len(pkg_bytes))
         if se:
             errors.append(se)
@@ -418,9 +422,9 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
         "updated_at": updated_at,
         "plugins": records,
     }
-    registry_path.write_text(
-        json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    # 显式 LF：Windows 的文本模式会写成 CRLF，导致 CI（Linux）重新生成后 diff 不一致。
+    registry_path.write_bytes(
+        (json.dumps(registry, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
 
     total_bytes = sum(r["size"] for r in records if r["package"])
