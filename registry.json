@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T09:06:54Z",
+  "updated_at": "2026-12-22T07:12:49Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -200,6 +200,13 @@
       "name": "语义表情联想",
       "version": "1.0.0",
       "min_nova_version": "1.0.6",
+      "compat": {
+        "requires": [
+          "clear_composition"
+        ],
+        "macos": "1.0.6",
+        "windows": "1.0.6"
+      },
       "author": "logicrw",
       "license": "GPL-3.0",
       "description": "打中文词自动在候选树末尾联想对应 Emoji，支持按数字键直上屏（7,100+ 词表）",
@@ -283,6 +290,13 @@
       "name": "游戏快捷对线",
       "version": "1.0.1",
       "min_nova_version": "1.0.6",
+      "compat": {
+        "requires": [
+          "clear_composition"
+        ],
+        "macos": "1.0.6",
+        "windows": "1.0.6"
+      },
       "author": "Nova",
       "license": "MIT",
       "description": "游戏里按快捷键（默认 F8）一键发出对线语录或团战信号，也可以打 odx 选句；不带脏字，不容易被禁言",
@@ -395,6 +409,14 @@
       "name": "简繁转换与模式快捷键",
       "version": "1.1.0",
       "min_nova_version": "1.0.6.3",
+      "compat": {
+        "requires": [
+          "toggle_mode",
+          "transform_text"
+        ],
+        "macos": "1.0.6.3-beta.2",
+        "windows": "1.0.6.3-beta.2"
+      },
       "author": "Nova",
       "license": "GPL-3.0",
       "description": "简繁转换（标准繁 / 台湾正体 / 香港繁体）与全角、中英、标点快捷键切换，全部可在插件设置中开关与改键",
@@ -403,7 +425,7 @@
       "download_url": "",
       "sha256": "25bee53b20e148f10199e29a326756cc6e69e28a51ff49be4446fa9a070d2b64",
       "size": 3921,
-      "readme": "# 简繁转换与模式快捷键（mode-switch）\n\n将**简繁转换**与**全角 / 中英 / 标点快捷键切换**统一收进一个插件，全部可在插件设置中按需开启或改键。\n\n## 如何设置\n\n安装并启用后，打开 **Nova 插件中心 → 已安装 → 简繁转换与模式快捷键**，直接调整以下选项（保存后实时生效，无需重启）：\n\n| 设置项 | 默认值 | 可选值与说明 |\n|---|---|---|\n| 简繁输出模式 | 关闭（简体） | `关闭（简体）` / `繁体（OpenCC 标准）` / `台湾正体` / `台湾正体（含惯用词）` / `香港繁体` |\n| 快捷键开启繁体时使用 | 繁体（OpenCC 标准） | 按简繁切换快捷键时要切到的繁体变体 |\n| 简繁切换快捷键 | `Ctrl+Shift+F` | 可改 `Ctrl+Shift+4`、`Alt+Shift+T` 或禁用 |\n| 全角 / 半角切换快捷键 | **禁用（防误触）** | 需要时可开启 `Shift+Space`、`Ctrl+Shift+3` 或 `Ctrl+,` |\n| 中 / 英标点切换快捷键 | `Ctrl+.` | 可改 `Ctrl+Shift+5` 或禁用 |\n| 中 / 英模式切换快捷键 | **禁用** | 本体默认单按 `Shift` 切中英；需要额外键位可开启 `Ctrl+Shift+2` 或 `Shift+Space` |\n\n## 简繁转换说明\n\n- 复用内置 OpenCC 引擎（`s2t` / `s2tw` / `s2twp` / `s2hk`），实时转换候选树主词、备选词与候选列表，零词表体积膨胀。\n- 支持在打字中途按快捷键即时切换简繁，当前候选立即刷新；快捷键切换与设置页选项自动同步。\n- 英文混输候选与纯 ASCII 文本保持原样不转换。\n\n## 常见问题\n\n- **不小心开启了全角字符怎么恢复？**\n  - 再按一次你在插件设置里选定的「全角 / 半角切换快捷键」；\n  - 或者打开菜单栏 **星语 → 设置 → 选项**，将 **「全角字符」先勾选再取消勾选**即可立即恢复半角。\n"
+      "readme": "适用版本：macOS 从 1.0.6.3-beta.2 起，Windows 从 1.0.6.3-beta.2 起。 已装 1.0.0 的用户请更新插件，旧版无法正常切换繁体。\n\n# 简繁转换与模式快捷键（mode-switch）\n\n将**简繁转换**与**全角 / 中英 / 标点快捷键切换**统一收进一个插件，全部可在插件设置中按需开启或改键。\n\n## 如何设置\n\n安装并启用后，打开 **Nova 插件中心 → 已安装 → 简繁转换与模式快捷键**，直接调整以下选项（保存后实时生效，无需重启）：\n\n| 设置项 | 默认值 | 可选值与说明 |\n|---|---|---|\n| 简繁输出模式 | 关闭（简体） | `关闭（简体）` / `繁体（OpenCC 标准）` / `台湾正体` / `台湾正体（含惯用词）` / `香港繁体` |\n| 快捷键开启繁体时使用 | 繁体（OpenCC 标准） | 按简繁切换快捷键时要切到的繁体变体 |\n| 简繁切换快捷键 | `Ctrl+Shift+F` | 可改 `Ctrl+Shift+4`、`Alt+Shift+T` 或禁用 |\n| 全角 / 半角切换快捷键 | **禁用（防误触）** | 需要时可开启 `Shift+Space`、`Ctrl+Shift+3` 或 `Ctrl+,` |\n| 中 / 英标点切换快捷键 | `Ctrl+.` | 可改 `Ctrl+Shift+5` 或禁用 |\n| 中 / 英模式切换快捷键 | **禁用** | 本体默认单按 `Shift` 切中英；需要额外键位可开启 `Ctrl+Shift+2` 或 `Shift+Space` |\n\n## 简繁转换说明\n\n- 复用内置 OpenCC 引擎（`s2t` / `s2tw` / `s2twp` / `s2hk`），实时转换候选树主词、备选词与候选列表，零词表体积膨胀。\n- 支持在打字中途按快捷键即时切换简繁，当前候选立即刷新；快捷键切换与设置页选项自动同步。\n- 英文混输候选与纯 ASCII 文本保持原样不转换。\n\n## 常见问题\n\n- **不小心开启了全角字符怎么恢复？**\n  - 再按一次你在插件设置里选定的「全角 / 半角切换快捷键」；\n  - 或者打开菜单栏 **星语 → 设置 → 选项**，将 **「全角字符」先勾选再取消勾选**即可立即恢复半角。\n"
     },
     {
       "id": "pairsym",
@@ -614,6 +636,13 @@
       "readme": "# 紫光双拼\n\n紫光双拼方案。装好后，整句连打、加辅助码选字、按 `Tab` 选中词块改字，都和内置双拼一样。\n\n- 翘舌声母：`zh` = `U`、`ch` = `A`、`sh` = `I`\n- 韵母 `ing` 在分号 `;` 键上，例如「应」= `y;`。`;` 只有跟在声母后面时才算韵母，其他时候按 `;` 还是原来的选词用法。\n- 零声母音节先按 `O`：`ai` = `op`、`ang` = `os`\n\n在插件中心安装（或导入 `ziguang.novaplugin`）后，打开 Nova 设置的「输入方式」页，在双拼方案里选「紫光双拼」，马上生效。这一页也能看到完整的键位图。\n\n键位表来自万象拼音（amzxyz），CC-BY-4.0。\n"
     },
     {
+      "compat": {
+        "requires": [
+          "type:font"
+        ],
+        "macos": "1.0.6.3-beta.6",
+        "windows": "1.0.6.3-beta.8"
+      },
       "id": "font-plangothic",
       "type": "font",
       "name": "遍黑体（CJK 扩展字库）",
@@ -627,7 +656,7 @@
       "download_url": "https://github.com/nova-ime/nova-plugins/releases/download/fonts-v1/font-plangothic.novaplugin",
       "sha256": "cd5e5b08c117505c596d01c39457b1d2c487ca78b561ed9da01ef5f0f4003fbc",
       "size": 21639650,
-      "readme": "# 遍黑体（Plangothic）\n\n开源无衬线 CJK 扩展区字体（OFL-1.1），与 macOS 苹方、Windows 微软雅黑风格统一。\n\n## 覆盖范围\n\n- 覆盖 Unicode CJK 统一表意文字扩展区 A–I（`U+20000`–`U+323AF`），补齐系统自带字体缺失的生僻字形。\n- 启用后自动安装到用户系统字体目录（macOS `~/Library/Fonts` / Windows 用户字体目录），候选框与微信、浏览器、终端等目标应用均可正常显示，停用或卸载时自动清理。\n\n## 许可\n\nSIL Open Font License 1.1（OFL-1.1）。项目主页：<https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project>"
+      "readme": "适用版本：macOS 从 1.0.6.3-beta.6 起，Windows 从 1.0.6.3-beta.8 起。\n\n# 遍黑体（Plangothic）\n\n开源无衬线 CJK 扩展区字体（OFL-1.1），与 macOS 苹方、Windows 微软雅黑风格统一。\n\n## 覆盖范围\n\n- 覆盖 Unicode CJK 统一表意文字扩展区 A–I（`U+20000`–`U+323AF`），补齐系统自带字体缺失的生僻字形。\n- 启用后自动安装到用户系统字体目录（macOS `~/Library/Fonts` / Windows 用户字体目录），候选框与微信、浏览器、终端等目标应用均可正常显示，停用或卸载时自动清理。\n\n## 许可\n\nSIL Open Font License 1.1（OFL-1.1）。项目主页：<https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project>"
     },
     {
       "id": "nova-1-large",

@@ -1,0 +1,21 @@
+id: aux-code-hint
+type: hook
+name: 候选辅助码
+version: 1.0.4
+author: ayhfgkx
+license: GPL-3.0
+min_nova: 1.0.6.3
+api_version: 2
+priority: -50
+description: 在编号候选右侧显示单字的辅助码
+hook_point: [filter]
+capabilities: [candidate_annotation]
+settings:
+  show: {type: select, label: "显示辅助码", options: "on:开启|off:关闭", default: "on"}
+  style: {type: select, label: "显示样式", options: "plain:纯辅助码|square:方括号", default: "plain"}
+  aux_size: {type: slider, label: "辅助码字号", min: 8, max: 20, step: 1, default: 12, unit: "pt"}
+  code_count: {type: select, label: "辅助码数量", options: "one:一个码位|two:两个码位", default: "one", hint: "同一候选只显示前一个或前两个码位"}
+  aux_color: {type: select, label: "辅助码颜色", options: "dim:次要文字色|primary:主文字色", default: "dim"}
+files:
+  README.md: d2ccb90061f3a5425b426e6becc69cd62f998896e847bccf97cd4c4e845dff01
+  hook.lua: 8f525e94614839718b35eeaa7f6e65dad9d7e520d0e643703d73834b9772f94e

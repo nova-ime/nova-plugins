@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -24,3 +26,10 @@ jobs:
       - name: Verify dist packages and registry.json
         run: |
           python3 scripts/build_registry.py --check
+
+      - name: Check plugin compatibility and version changes
+        env:
+          NOVA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 scripts/test_plugin_compat.py
+          python3 scripts/preview_hooks.py

@@ -6,6 +6,8 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ## 社区工具
 
+制作插件或开发编辑器时，可用[离线兼容检查器](docs/compatibility.md)检查目标平台和具体测试版。简繁转换请用插件 1.1.0 或更新版本，需两端 Beta.2 起；静态图片皮肤和字体需 macOS Beta.6、Windows Beta.8 起。这里的 Beta 均指 1.0.6.3 系列。
+
 **[星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)** · [Violet-Ever86](https://github.com/Violet-Ever86) 独立开发的 Windows x64 编辑器，可设计候选框、图片装饰和配色。它不是输入法内置功能，也不是在插件中心安装的插件。
 
 工坊 v0.1.0 程序未签名，龙娘示例仅供个人非商业测试，原包不兼容 Windows 1.0.6.3-beta.8。请在[社区讨论](https://github.com/nova-ime/nova-plugins/issues/5)查看适配进展。欢迎用 Issue 或 PR 分享你制作的工具和主题，附上项目链接、适用版本与素材授权范围即可参与讨论。

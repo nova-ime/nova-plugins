@@ -24,10 +24,26 @@ REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 import novaplugin  # noqa: E402
+from plugin_compat import contract  # noqa: E402
 
 DEFAULT_HOMEPAGE = "https://github.com/nova-ime/nova-plugins"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+# 开发预览只准用离线包联调。完成各端实装后再记录真实发布门槛。
+PREVIEW_CAPABILITIES = {"capture_keys"}
+
+
+def preview_only(meta):
+    caps = meta.get("capabilities", [])
+    if isinstance(caps, str):
+        caps = [s.strip() for s in caps.split(",")]
+    compat = meta.get("compat", {})
+    requires = compat.get("requires", []) if isinstance(compat, dict) else []
+    return (isinstance(requires, list) and any(str(c) in PREVIEW_CAPABILITIES for c in requires)
+            or isinstance(caps, list) and any(str(c) in PREVIEW_CAPABILITIES for c in caps)
+            or isinstance(compat, dict) and not PREVIEW_CAPABILITIES.isdisjoint(compat))
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -85,6 +101,7 @@ def build_plugin_record(m: dict, files: dict, pkg_rel: str, pkg_bytes: bytes) ->
         "name": str(m.get("name", "")),
         "version": str(m.get("version", "")),
         "min_nova_version": min_ver,
+        **contract(m),
         "author": str(m.get("author", "")),
         "license": str(m.get("license", "")),
         "description": desc,
@@ -117,6 +134,9 @@ def load_external_entries(external_path: Path, local_ids: set, errors: list) -> 
         if not isinstance(item, dict):
             errors.append(f"{external_path} 第 {idx} 项：应为对象")
             continue
+        if preview_only(item):
+            errors.append(f"{external_path} 第 {idx} 项：capture_keys 尚未发布")
+            continue
         pid = str(item.get("id", "")).strip()
         if not pid or not novaplugin.ID_RE.match(pid) or pid in novaplugin.RESERVED_IDS:
             errors.append(f"{external_path} 第 {idx} 项：插件 id 不合法：{pid!r}")
@@ -147,7 +167,13 @@ def load_external_entries(external_path: Path, local_ids: set, errors: list) -> 
                 errors.append(f"{external_path} ({se})")
 
         desc = str(item.get("description", ""))
+        try:
+            compatibility = contract(item)
+        except (ValueError, TypeError) as exc:
+            errors.append(f"{external_path} ({pid})：{exc}")
+            continue
         records.append({
+            **compatibility,
             "id": pid,
             "type": ptype,
             "name": str(item.get("name", "")),
@@ -180,6 +206,17 @@ def apply_market_limits(records: list, limits_path: Path, errors: list) -> None:
     fuzzy-* 只对 1.0.6.2 及它的补丁版显示）。插件中心看到当前版本（去掉测试版后缀）
     大于等于它就不列出这个插件。
     """
+    # Existing clients ignore compat. Put the same floors in the user-visible
+    # registry text, without repacking or changing the version of any archive.
+    for record in records:
+        limits = record.get("compat")
+        if not limits or not any("-" in limits[k] for k in ("macos", "windows")):
+            continue
+        note = f"适用版本：macOS 从 {limits['macos']} 起，Windows 从 {limits['windows']} 起。"
+        if record["id"] == "mode-switch":
+            note += " 已装 1.0.0 的用户请更新插件，旧版无法正常切换繁体。"
+        record["readme"] = note + "\n\n" + record["readme"]
+
     if not limits_path.is_file():
         return
     try:
@@ -214,12 +251,21 @@ def iter_plugin_dirs(plugins_dir: Path) -> list:
     )
 
 
-def validate_one_dir(pdir: Path, syllables, base_chars):
+def validate_one_dir(pdir: Path, syllables, base_chars, *, for_market=True):
     files, text, read_errs = novaplugin.read_folder(pdir)
     if text is None:
         return {}, files, "", read_errs + ["没有 manifest.yaml"], []
     m, chk_errs, warnings = novaplugin.check(files, text, syllables, base_chars, pdir.name)
     errs = read_errs + chk_errs
+    if for_market and preview_only(m):
+        errs.append("capture_keys 尚未发布，只允许离线联调")
+    if for_market and not errs:
+        # Check the publication contract before writing any archive, not while
+        # emitting registry records after part of dist has already changed.
+        try:
+            contract(m)
+        except ValueError as exc:
+            errs.append(str(exc))
     if not str(m.get("description", "")).strip():
         errs.append("manifest 缺少非空 description")
     if "README.md" not in files:
@@ -312,6 +358,8 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
                     if act is None:
                         errors.append(f"registry.json 缺少插件：{pid}")
                         continue
+                    if "compat" in act and "compat" not in exp:
+                        errors.append(f"registry.json ({pid}) 多余 compat 字段")
                     for k, v in exp.items():
                         if act.get(k) != v:
                             errors.append(f"registry.json ({pid}) 字段 {k} 不一致：期望 {v!r}，实际 {act.get(k)!r}")
