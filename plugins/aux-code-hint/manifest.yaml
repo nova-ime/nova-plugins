@@ -1,0 +1,20 @@
+id: aux-code-hint
+type: hook
+name: 候选辅助码
+version: 1.0.2
+author: ayhfgkx
+license: GPL-3.0
+min_nova: 1.0.6.3
+api_version: 2
+priority: -50
+description: Windows Nova 宿主在编号候选右侧显示该字词的辅助码
+hook_point: [key, filter]
+settings:
+  show: {type: select, label: "显示辅助码", options: "on:开启|off:关闭", default: "on"}
+  style: {type: select, label: "辅助码样式", options: "plain:默认格式|dot:码位加点|split:代码和字根分开|square:方括号样式", default: "plain", hint: "字根只在官方 codes.tsv 提供额外字段时显示"}
+  aux_size: {type: slider, label: "辅助码字号", min: 8, max: 20, step: 1, default: 12, unit: "pt"}
+  aux_color: {type: select, label: "辅助码颜色", options: "dim:主题次要文字色|primary:主题主文字色|blue:主题蓝色|orange:主题橙色|purple:主题紫色|green:主题绿色|share:主题词频色", default: "dim", hint: "颜色取自当前主题，浅色/深色主题会自动使用对应颜色"}
+  code_count: {type: select, label: "辅助码数量", options: "one:一个码位|two:两个码位", default: "one", hint: "同一候选只显示前一个或前两个码位"}
+files:
+  README.md: 2558b5edafd32ab2395d7fe1fbf67dc7eaacec852e2ce7acd3dd1673d4f0dfd0
+  hook.lua: e0600439f0c0bc2e0e0e8c47c5dc8344401362bba674919bdfc9a055a661aa70
