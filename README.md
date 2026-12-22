@@ -8,9 +8,19 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 制作插件或开发编辑器时，可用[离线兼容检查器](docs/compatibility.md)检查目标平台和具体测试版。简繁转换请用插件 1.1.0 或更新版本，需两端 Beta.2 起；静态图片皮肤和字体需 macOS Beta.6、Windows Beta.8 起。这里的 Beta 均指 1.0.6.3 系列。
 
-**[星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)** · [Violet-Ever86](https://github.com/Violet-Ever86) 独立开发的 Windows x64 编辑器，可设计候选框、图片装饰和配色。它不是输入法内置功能，也不是在插件中心安装的插件。
+### [星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)（仅限 Windows x64）
 
-工坊 v0.1.0 程序未签名，龙娘示例仅供个人非商业测试，原包不兼容 Windows 1.0.6.3-beta.8。请在[社区讨论](https://github.com/nova-ime/nova-plugins/issues/5)查看适配进展。欢迎用 Issue 或 PR 分享你制作的工具和主题，附上项目链接、适用版本与素材授权范围即可参与讨论。
+[Violet-Ever86](https://github.com/Violet-Ever86) 开发的独立编辑器，可设计候选框、图片装饰和配色。工坊本身不在插件中心安装。导出的 `.novaplugin` 主题可在支持相应外观功能的 Nova 客户端中导入。
+
+**[下载工坊（仅限 Windows x64）](https://github.com/Violet-Ever86/Nova-skin-studio/releases/tag/v1.0.6.3-beta.8)** · 适配 Nova 1.0.6.3-beta.8。在作者发布页的 Assets 中选择自带运行库的独立版 `NovaSkinStudio-1.0.6.3-beta.8.exe`。程序未签名，可用同页的 `SHA256SUMS.txt` 核对文件。
+
+作者已在[工坊 v0.1.0 发布页](https://github.com/Violet-Ever86/Nova-skin-studio/releases/tag/v0.1.0)更新龙娘示例。新版沿用 `DragonGirl-v2.novaplugin` 文件名，请认准皮肤版本 **1.0.2**。该版本已通过 Nova Beta.8 和 Beta.10 的格式校验，macOS 和 Windows 实装验证尚未完成。
+
+龙娘示例使用了 B 站 `@ZipZipPipe` 的插画，仅供个人非商业测试，未在官方插件市场上架。详见[社区讨论](https://github.com/nova-ime/nova-plugins/issues/5#issuecomment-7962352794)。
+
+### 分享社区作品
+
+欢迎用 Issue 或 PR 分享你制作的工具和主题，附上项目链接、适用版本与素材授权范围即可参与讨论。
 
 ---
 
