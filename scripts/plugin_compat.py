@@ -7,12 +7,21 @@ import zipfile
 import novaplugin as np
 
 VERSIONS = {
-    "macos": ["1.0.6", "1.0.6.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 4, 5, 6, 7, 8)],
-    "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8)],
+    "macos": ["1.0.6", "1.0.6.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 4, 5, 6, 7, 8, 10)],
+    "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8, 10)],
+}
+
+# Exact packages tested on both Beta.10 desktops, including downgrade and
+# recovery. A new id, version, permission set or payload needs a fresh review.
+DESKTOP_HOOKS = {
+    "aux-code-hint": ("candidate_annotation", "1.0.4", "e6e9356083e3e9dafa9c9f4813bc7555566757409fb0b5a827aaeee427688fe7"),
+    "keymap-letter-cursor": ("navigation", "1.0.3", "6074594a860cecf415b5cb9054913f91af75836bff0f6f48fe456c602395bdf0"),
 }
 
 # New capabilities need explicit release floors. Do not silently assume 1.0.6.
 FLOORS = {
+    "navigation": {"macos": "1.0.6.3-beta.10", "windows": "1.0.6.3-beta.10"},
+    "candidate_annotation": {"macos": "1.0.6.3-beta.10", "windows": "1.0.6.3-beta.10"},
     "clear_composition": {"macos": "1.0.6", "windows": "1.0.6"},
     "override_empty_tree": {"macos": "1.0.6", "windows": "1.0.6"},
     "theme:skin-v1": {"macos": "1.0.6.3-beta.6", "windows": "1.0.6.3-beta.8"},
@@ -22,7 +31,7 @@ FLOORS = {
 }
 
 
-def contract(m):
+def contract(m, *, for_market=True):
     caps = m.get("capabilities", [])
     if isinstance(caps, str):
         caps = [s.strip() for s in caps.split(",") if s.strip()]
@@ -30,11 +39,13 @@ def contract(m):
         raise ValueError("capabilities 字段格式错误")
     if set(caps) - np.ALLOWED_CAPABILITIES:
         raise ValueError("未知 hook 能力")
-    # Test packages live in examples/. A validator accepting the manifest does
-    # not establish that any released build provides the runtime API.
-    for name in ("candidate_annotation", "navigation", "capture_keys"):
-        if name in caps:
-            raise ValueError(f"{name} 尚无已发布宿主，不可上架")
+    if "capture_keys" in caps:
+        raise ValueError("capture_keys 尚无已发布宿主，不可上架")
+    if for_market and (m.get("id") in DESKTOP_HOOKS or {"candidate_annotation", "navigation"}.intersection(caps)):
+        reviewed = DESKTOP_HOOKS.get(m.get("id"))
+        if (not reviewed or m.get("type") != "hook" or caps != [reviewed[0]]
+                or m.get("version") != reviewed[1] or m.get("min_nova") != "1.0.6.3"):
+            raise ValueError("此插件版本或权限组合尚未完成跨端实装验收，不可上架")
     features = set(caps)
     if m.get("type") == "theme" and "skin.yaml" in m.get("files", {}):
         features.add("theme:skin-v1")
@@ -61,7 +72,7 @@ def check_target(m, files, platform, version):
     core = version.split("-")[0]
     if m.get("min_nova") and np.compare_versions(core, m["min_nova"]) < 0:
         errors.append("最低核心版本：" + m["min_nova"])
-    floor = contract(m).get("compat", {}).get(platform, "1.0.6")
+    floor = contract(m, for_market=False).get("compat", {}).get(platform, "1.0.6")
     if np.compare_versions(version, floor) < 0:
         errors.append(f"{platform} 至少需要 {floor}")
     if m.get("type") == "hook":

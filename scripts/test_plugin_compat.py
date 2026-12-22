@@ -1,5 +1,6 @@
 """Market CI, no host builds or network required."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -7,7 +8,7 @@ import subprocess
 import unittest
 
 import novaplugin as np
-from plugin_compat import VERSIONS, check_target, contract
+from plugin_compat import DESKTOP_HOOKS, VERSIONS, check_target, contract
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "9153045b15bcd40e9855fc0cbbc08c3123589d2f"
@@ -23,20 +24,50 @@ class Compatibility(unittest.TestCase):
     def test_capability_coverage(self):
         for feature in np.ALLOWED_CAPABILITIES:
             if feature in ("candidate_annotation", "navigation", "capture_keys"):
-                with self.assertRaisesRegex(ValueError, "尚无已发布宿主"):
+                with self.assertRaisesRegex(ValueError, "尚无已发布宿主" if feature == "capture_keys" else "尚未完成跨端实装验收"):
                     contract({"type": "hook", "capabilities": [feature]})
                 continue
             self.assertIn("compat", contract({"type": "hook", "capabilities": [feature]}))
         with self.assertRaises(ValueError):
             contract({"type": "hook", "capabilities": ["unknown"]})
 
-    def test_preview_cannot_enter_market(self):
-        from build_registry import validate_one_dir
-        from preview_hooks import HOOKS
-        for pid, feature in HOOKS.items():
+    def test_reviewed_packages(self):
+        from build_registry import reviewed_archive, validate_one_dir
+        records = registry()
+        for pid, (feature, version, digest) in DESKTOP_HOOKS.items():
             with self.subTest(pid=pid):
-                _, _, _, errors, _ = validate_one_dir(ROOT / "examples" / pid, None, None)
-                self.assertEqual(errors, [f"{feature} 尚无已发布宿主，不可上架"])
+                m, files, text, errors, warnings = validate_one_dir(ROOT / "plugins" / pid, None, None)
+                self.assertFalse(errors + warnings)
+                entry = records[pid]
+                self.assertEqual(entry["package"], f"dist/{pid}.novaplugin")
+                self.assertEqual((entry["version"], entry["sha256"]), (version, digest))
+                self.assertEqual(entry["compat"], {"requires": [feature],
+                    "macos": "1.0.6.3-beta.10", "windows": "1.0.6.3-beta.10"})
+                self.assertIn("1.0.6.3-beta.10", entry["readme"])
+                archive = ROOT / entry["package"]
+                data = reviewed_archive(pid, archive, text, files)
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    reviewed_archive(pid, ROOT / "registry.json", text, files)
+                with self.assertRaisesRegex(ValueError, "源码"):
+                    reviewed_archive(pid, archive, text, {**files, "hook.lua": b"return {}"})
+                for patch in ({"id": "untested"}, {"version": "9.0.0"}, {"min_nova": "1.0.6"},
+                              {"capabilities": []}, {"capabilities": [feature, "capture_keys"]}):
+                    with self.assertRaises(ValueError):
+                        contract({**m, **patch})
+
+    def test_beta10_runtime(self):
+        for platform, versions in VERSIONS.items():
+            self.assertIn("1.0.6.3-beta.10", versions)
+            self.assertNotIn("1.0.6.3-beta.9", versions)
+            for feature in ("navigation", "candidate_annotation"):
+                manifest = {"type": "hook", "capabilities": [feature]}
+                for version in versions:
+                    self.assertEqual(not check_target(manifest, {}, platform, version),
+                                     np.compare_versions(version, "1.0.6.3-beta.10") >= 0)
+            with self.assertRaises(ValueError):
+                check_target({"type": "hook", "capabilities": ["navigation", "capture_keys"]},
+                             {}, platform, "1.0.6.3-beta.10")
 
     def test_release_boundaries(self):
         for platform, versions in VERSIONS.items():

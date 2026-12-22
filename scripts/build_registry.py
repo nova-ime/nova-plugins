@@ -24,7 +24,7 @@ REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 import novaplugin  # noqa: E402
-from plugin_compat import contract  # noqa: E402
+from plugin_compat import DESKTOP_HOOKS, contract  # noqa: E402
 
 DEFAULT_HOMEPAGE = "https://github.com/nova-ime/nova-plugins"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -65,6 +65,18 @@ def build_deterministic_zip(manifest_text: str, files: dict) -> bytes:
             info.external_attr = 0o644 << 16
             zf.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     return buf.getvalue()
+
+
+def reviewed_archive(pid, path, text, files):
+    """Reuse the desktop-tested bytes, not a fresh zip from a different compressor."""
+    data = path.read_bytes() if path.is_file() else build_deterministic_zip(text, files)
+    if sha256_bytes(data) != DESKTOP_HOOKS[pid][2]:
+        raise ValueError(f"{pid}: 整包 SHA-256 与实装验收记录不符")
+    contents = {"manifest.yaml": text.encode("utf-8"), **files}
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        if sorted(zf.namelist()) != sorted(contents) or any(zf.read(k) != v for k, v in contents.items()):
+            raise ValueError(f"{pid}: 源码与实装验收包不符，修改后须递增版本并重新验收")
+    return data
 
 
 def extract_readme(files: dict, description: str) -> str:
@@ -138,6 +150,9 @@ def load_external_entries(external_path: Path, local_ids: set, errors: list) -> 
             errors.append(f"{external_path} 第 {idx} 项：capture_keys 尚未发布")
             continue
         pid = str(item.get("id", "")).strip()
+        if pid in DESKTOP_HOOKS:
+            errors.append(f"{external_path} ({pid})：实装验收包必须使用本仓库的归档")
+            continue
         if not pid or not novaplugin.ID_RE.match(pid) or pid in novaplugin.RESERVED_IDS:
             errors.append(f"{external_path} 第 {idx} 项：插件 id 不合法：{pid!r}")
             continue
@@ -212,7 +227,10 @@ def apply_market_limits(records: list, limits_path: Path, errors: list) -> None:
         limits = record.get("compat")
         if not limits or not any("-" in limits[k] for k in ("macos", "windows")):
             continue
-        note = f"适用版本：macOS 从 {limits['macos']} 起，Windows 从 {limits['windows']} 起。"
+        if record["id"] in DESKTOP_HOOKS and limits["macos"] == limits["windows"]:
+            note = f"需要 Nova {limits['macos']} 或更新版本。旧版插件中心即使列出本插件，也无法安装。"
+        else:
+            note = f"适用版本：macOS 从 {limits['macos']} 起，Windows 从 {limits['windows']} 起。"
         if record["id"] == "mode-switch":
             note += " 已装 1.0.0 的用户请更新插件，旧版无法正常切换繁体。"
         record["readme"] = note + "\n\n" + record["readme"]
@@ -296,7 +314,7 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
     local_ids = set()
 
     for pdir in plugin_dirs:
-        m, files, _, errs, warnings = validate_one_dir(pdir, syllables, base_chars)
+        m, files, text, errs, warnings = validate_one_dir(pdir, syllables, base_chars)
         pid = str(m.get("id") or pdir.name)
         local_ids.add(pid)
         if errs:
@@ -321,7 +339,11 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
                 errors.append(f"{pkg_rel}: {ze}")
             continue
 
-        pkg_bytes = pkg_path.read_bytes()
+        try:
+            pkg_bytes = reviewed_archive(pid, pkg_path, text, files) if pid in DESKTOP_HOOKS else pkg_path.read_bytes()
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
         se = size_error(pid, str(m.get("type", "")), len(pkg_bytes))
         if se:
             errors.append(se)
@@ -410,7 +432,14 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
         print(f"✓ {pdir.relative_to(REPO_ROOT)}（{pid}，{m.get('type')}）")
         for w in warnings:
             print(f"    提示：{w}")
-        validated.append((pdir, pid, m, files, text))
+        approved = None
+        if pid in DESKTOP_HOOKS:
+            try:
+                approved = reviewed_archive(pid, dist_dir / f"{pid}.novaplugin", text, files)
+            except ValueError as exc:
+                errors.append(str(exc))
+                continue
+        validated.append((pdir, pid, m, files, text, approved))
 
     ext_records = load_external_entries(external_path, local_ids, errors)
     if errors:
@@ -423,12 +452,12 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
     expected_pkgs = set()
     records = []
 
-    for _, pid, m, files, text in validated:
+    for _, pid, m, files, text, approved in validated:
         pkg_name = f"{pid}.novaplugin"
         expected_pkgs.add(pkg_name)
         pkg_rel = f"dist/{pkg_name}"
         pkg_path = dist_dir / pkg_name
-        pkg_bytes = build_deterministic_zip(text, files)
+        pkg_bytes = approved if approved is not None else build_deterministic_zip(text, files)
         se = size_error(pid, str(m.get("type", "")), len(pkg_bytes))
         if se:
             print(f"✗ {se}", file=sys.stderr)

@@ -56,24 +56,11 @@ def samples(tmp, cache):
     return cases
 
 
-def preview_samples(tmp, directory):
-    if directory is None:
-        directory = tmp / "preview"
-        prepare(directory)
-    prepare(directory, verify=True)
-    for pid in HOOKS:
-        archive = directory / (pid + ".novaplugin")
-        target = tmp / "candidates" / pid
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(target)
-        yield target, {"id": pid, "preview": True, "sha256": hashlib.sha256(archive.read_bytes()).hexdigest()}
-
-
 def expected(item, platform, version):
     if not version:
         return True
-    if item.get("preview"):
-        return False  # No audited release includes either experimental capability.
+    if item["id"] in HOOKS:
+        return compare_versions(version, "1.0.6.3-beta.10") >= 0
     if compare_versions(version.split("-")[0], item.get("min_nova_version") or "0") < 0:
         return False
     # Frozen expectations independent of the registry generator. The first
@@ -97,7 +84,12 @@ def main():
     with tempfile.TemporaryDirectory(prefix="nova-matrix-") as t:
         tmp = Path(t)
         cases = samples(tmp, args.external)
-        cases.update(preview_samples(tmp, args.preview))
+        # samples() already includes both packages. Check the supplied pair
+        # against dist rather than counting a second copy of each archive.
+        if args.preview is not None:
+            prepare(args.preview, verify=True)
+        if not HOOKS.keys() <= {item["id"] for item in cases.values()}:
+            raise RuntimeError("desktop-tested packages missing from the market matrix")
         params = ["--quanpin", ROOT / "scripts/nova_quanpin.txt"]
         base = args.macos / ".scratch/wanxiang/aux/nova_wx.base.txt"
         if base.exists():
