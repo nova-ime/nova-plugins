@@ -11,6 +11,13 @@ VERSIONS = {
     "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8, 10)],
 }
 
+# Exact packages tested on both Beta.10 desktops, including downgrade and
+# recovery. A new id, version, permission set or payload needs a fresh review.
+DESKTOP_HOOKS = {
+    "aux-code-hint": ("candidate_annotation", "1.0.4", "e6e9356083e3e9dafa9c9f4813bc7555566757409fb0b5a827aaeee427688fe7"),
+    "keymap-letter-cursor": ("navigation", "1.0.3", "6074594a860cecf415b5cb9054913f91af75836bff0f6f48fe456c602395bdf0"),
+}
+
 # New capabilities need explicit release floors. Do not silently assume 1.0.6.
 FLOORS = {
     "navigation": {"macos": "1.0.6.3-beta.10", "windows": "1.0.6.3-beta.10"},
@@ -34,11 +41,11 @@ def contract(m, *, for_market=True):
         raise ValueError("未知 hook 能力")
     if "capture_keys" in caps:
         raise ValueError("capture_keys 尚无已发布宿主，不可上架")
-    # The runtime shipped before the desktop acceptance of these packages.
-    if for_market:
-        for name in ("candidate_annotation", "navigation"):
-            if name in caps:
-                raise ValueError(f"{name} 尚未完成跨端实装验收，不可上架")
+    if for_market and (m.get("id") in DESKTOP_HOOKS or {"candidate_annotation", "navigation"}.intersection(caps)):
+        reviewed = DESKTOP_HOOKS.get(m.get("id"))
+        if (not reviewed or m.get("type") != "hook" or caps != [reviewed[0]]
+                or m.get("version") != reviewed[1] or m.get("min_nova") != "1.0.6.3"):
+            raise ValueError("此插件版本或权限组合尚未完成跨端实装验收，不可上架")
     features = set(caps)
     if m.get("type") == "theme" and "skin.yaml" in m.get("files", {}):
         features.add("theme:skin-v1")

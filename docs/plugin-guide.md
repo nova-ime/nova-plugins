@@ -648,8 +648,10 @@ files:
 | `api_version` | `1` 或 `2`，默认 `2` | 目前两者运行时行为相同。大于 2 的插件不加载 |
 | `priority` | `-1000`–`1000` 的整数，默认 `0` | 数值大的先执行；相同时按插件列表顺序 |
 | `hook_point` | 列表或逗号分隔：`key translate filter commit idle`（或带 `on_` 前缀） | 只调用列出的回调；不写则调用 hook.lua 里定义的全部回调 |
-| `capabilities` | 列表或逗号分隔：`clear_composition`、`override_empty_tree` | 声明后才能用对应的特权，见下文 |
+| `capabilities` | 列表或逗号分隔：`clear_composition`、`override_empty_tree`、`toggle_mode`、`transform_text`、`navigation`、`candidate_annotation` | 声明后才能用对应的特权。各项版本门槛和实装要求见[兼容性说明](compatibility.md) |
 | `settings` | 见第六节 | 插件设置 |
+
+从 Nova 1.0.6.3-beta.10 起，[`keymap-letter-cursor`](../plugins/keymap-letter-cursor) 在 `on_key` 请求移动当前组字光标，[`aux-code-hint`](../plugins/aux-code-hint) 通过 `on_annotate` 返回显示标签。两者均不改写主输入、首选或上屏内容。投稿时只声明所需权限，不能使用系统键盘钩子。
 
 ### 3. 加载与执行
 
