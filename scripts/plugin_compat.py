@@ -7,12 +7,14 @@ import zipfile
 import novaplugin as np
 
 VERSIONS = {
-    "macos": ["1.0.6", "1.0.6.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 4, 5, 6, 7, 8)],
-    "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8)],
+    "macos": ["1.0.6", "1.0.6.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 4, 5, 6, 7, 8, 10)],
+    "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8, 10)],
 }
 
 # New capabilities need explicit release floors. Do not silently assume 1.0.6.
 FLOORS = {
+    "navigation": {"macos": "1.0.6.3-beta.10", "windows": "1.0.6.3-beta.10"},
+    "candidate_annotation": {"macos": "1.0.6.3-beta.10", "windows": "1.0.6.3-beta.10"},
     "clear_composition": {"macos": "1.0.6", "windows": "1.0.6"},
     "override_empty_tree": {"macos": "1.0.6", "windows": "1.0.6"},
     "theme:skin-v1": {"macos": "1.0.6.3-beta.6", "windows": "1.0.6.3-beta.8"},
@@ -22,7 +24,7 @@ FLOORS = {
 }
 
 
-def contract(m):
+def contract(m, *, for_market=True):
     caps = m.get("capabilities", [])
     if isinstance(caps, str):
         caps = [s.strip() for s in caps.split(",") if s.strip()]
@@ -30,11 +32,13 @@ def contract(m):
         raise ValueError("capabilities 字段格式错误")
     if set(caps) - np.ALLOWED_CAPABILITIES:
         raise ValueError("未知 hook 能力")
-    # Test packages live in examples/. A validator accepting the manifest does
-    # not establish that any released build provides the runtime API.
-    for name in ("candidate_annotation", "navigation", "capture_keys"):
-        if name in caps:
-            raise ValueError(f"{name} 尚无已发布宿主，不可上架")
+    if "capture_keys" in caps:
+        raise ValueError("capture_keys 尚无已发布宿主，不可上架")
+    # The runtime shipped before the desktop acceptance of these packages.
+    if for_market:
+        for name in ("candidate_annotation", "navigation"):
+            if name in caps:
+                raise ValueError(f"{name} 尚未完成跨端实装验收，不可上架")
     features = set(caps)
     if m.get("type") == "theme" and "skin.yaml" in m.get("files", {}):
         features.add("theme:skin-v1")
@@ -61,7 +65,7 @@ def check_target(m, files, platform, version):
     core = version.split("-")[0]
     if m.get("min_nova") and np.compare_versions(core, m["min_nova"]) < 0:
         errors.append("最低核心版本：" + m["min_nova"])
-    floor = contract(m).get("compat", {}).get(platform, "1.0.6")
+    floor = contract(m, for_market=False).get("compat", {}).get(platform, "1.0.6")
     if np.compare_versions(version, floor) < 0:
         errors.append(f"{platform} 至少需要 {floor}")
     if m.get("type") == "hook":

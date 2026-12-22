@@ -23,7 +23,7 @@ class Compatibility(unittest.TestCase):
     def test_capability_coverage(self):
         for feature in np.ALLOWED_CAPABILITIES:
             if feature in ("candidate_annotation", "navigation", "capture_keys"):
-                with self.assertRaisesRegex(ValueError, "尚无已发布宿主"):
+                with self.assertRaisesRegex(ValueError, "尚无已发布宿主" if feature == "capture_keys" else "尚未完成跨端实装验收"):
                     contract({"type": "hook", "capabilities": [feature]})
                 continue
             self.assertIn("compat", contract({"type": "hook", "capabilities": [feature]}))
@@ -36,7 +36,20 @@ class Compatibility(unittest.TestCase):
         for pid, feature in HOOKS.items():
             with self.subTest(pid=pid):
                 _, _, _, errors, _ = validate_one_dir(ROOT / "examples" / pid, None, None)
-                self.assertEqual(errors, [f"{feature} 尚无已发布宿主，不可上架"])
+                self.assertEqual(errors, [f"{feature} 尚未完成跨端实装验收，不可上架"])
+
+    def test_beta10_runtime(self):
+        for platform, versions in VERSIONS.items():
+            self.assertIn("1.0.6.3-beta.10", versions)
+            self.assertNotIn("1.0.6.3-beta.9", versions)
+            for feature in ("navigation", "candidate_annotation"):
+                manifest = {"type": "hook", "capabilities": [feature]}
+                for version in versions:
+                    self.assertEqual(not check_target(manifest, {}, platform, version),
+                                     np.compare_versions(version, "1.0.6.3-beta.10") >= 0)
+            with self.assertRaises(ValueError):
+                check_target({"type": "hook", "capabilities": ["navigation", "capture_keys"]},
+                             {}, platform, "1.0.6.3-beta.10")
 
     def test_release_boundaries(self):
         for platform, versions in VERSIONS.items():

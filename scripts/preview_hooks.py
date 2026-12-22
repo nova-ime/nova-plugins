@@ -34,7 +34,7 @@ def prepare(output, verify=False):
         try:
             contract(m)
         except ValueError as exc:
-            if f"{capability} 尚无已发布宿主" not in str(exc):
+            if f"{capability} 尚未完成跨端实装验收" not in str(exc):
                 raise
         else:
             raise ValueError(f"{pid}: review release eligibility before promotion")

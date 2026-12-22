@@ -73,7 +73,7 @@ def expected(item, platform, version):
     if not version:
         return True
     if item.get("preview"):
-        return False  # No audited release includes either experimental capability.
+        return compare_versions(version, "1.0.6.3-beta.10") >= 0
     if compare_versions(version.split("-")[0], item.get("min_nova_version") or "0") < 0:
         return False
     # Frozen expectations independent of the registry generator. The first

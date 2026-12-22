@@ -9,7 +9,7 @@ python3 scripts/plugin_compat.py examples/demo-theme --platform macos --version 
 
 编辑器可在导出前用参数数组调用此命令，最后一次检查使用实际导出的包。标准输出为 JSON，包含 ok、errors、warnings；退出码 0 通过，1 不兼容，2 用法错误。非零退出或输出异常时不要标记为兼容。使用仓库内的 novaplugin.py 和 nova_quanpin.txt，不要自行放宽未知字段、路径、校验和或能力声明规则。
 
-目标只接受实际发布的 macOS / Windows 1.0.6 至 1.0.6.3-beta.8。检查采用当前格式规范、发布能力表和已知失效调用筛查，不是各历史版本的运行模拟器。图片皮肤需 macOS Beta.6 或 Windows Beta.8，普通 theme.yaml 配色不受此限制。skin.yaml 不能直接加入 pinyin、divider 等未支持的字段。旧版简繁插件 1.0.0 的 nova.tree.map_text 和 nova.opencc 没有成为正式 API；已装用户请更新到 1.1.0，使用 nova.set_output。
+目标只接受实际发布的 macOS / Windows 1.0.6 至 1.0.6.3-beta.10（不含未公开发布的 Beta.9）。检查采用当前格式规范、发布能力表和已知失效调用筛查，不是各历史版本的运行模拟器。图片皮肤需 macOS Beta.6 或 Windows Beta.8，普通 theme.yaml 配色不受此限制。skin.yaml 不能直接加入 pinyin、divider 等未支持的字段。旧版简繁插件 1.0.0 的 nova.tree.map_text 和 nova.opencc 没有成为正式 API；已装用户请更新到 1.1.0，使用 nova.set_output。
 
 ## 兼容协议
 
@@ -31,9 +31,9 @@ bash scripts/test_compat_release.sh
 
 跨平台 C++ 测试不覆盖 Windows 注册表和桌面。仍需在 Windows 测试机验证安装、DisplayVersion、市场过滤、启停和降级。新客户端与市场分开发布，先更新市场。
 
-## 统一插件 API 联调（尚未发布）
+## 统一插件 API 联调（插件未上架）
 
-这两份示例由 ayhfgkx 的投稿改编，保留 GPL-3.0 和原作者署名。一个插件只生成一个包，各端对同一包验收。以下 API 仍属开发版，不是对已发布客户端的承诺。
+这两份示例由 ayhfgkx 的投稿改编，保留 GPL-3.0 和原作者署名。一个插件只生成一个包，各端对同一包验收。macOS 与 Windows 自 1.0.6.3-beta.10 起提供 navigation 和 candidate_annotation。离线工具按完整版本检查，不能把宿主支持当作插件实装验收。两项能力在市场构建时仍被拦截；capture_keys 不是已发布能力。
 
 - 字母光标键位（#9）只声明 `navigation` 和 `hook_point: [key]`。在 `on_key(key, ctx)` 中调用 `nova.navigation(ctx)` 取得本次输入快照，或在不可用时得到 nil。坐标对原始键串 `raw` 计数，零基字节偏移，片段范围为左闭右开。全拼换算由宿主负责。`cursor` 是当前偏移，`focused` 表示有无焦点。片段包含 `from`、`to`，以及可选的 `uncertain`、`corrected` 和首选份额 `ratio`。改快照不会改输入。
 - `nova.move_cursor(ctx, position, before)` 请求移动光标，返回请求是否入队。每次回调最多一次；before 为真时只接受片段首字母位置，并聚焦右侧片段。回调成功且输入、光标、树仍匹配才执行。辅助码、错键尾块、未组字或状态过期时不接管。没有系统热键、全局键盘钩子和未命中吞键；只响应前端收到的组合键。调试版的旧设置保留在本地，但不再读取全字母拦截和低层钩子开关。
@@ -58,4 +58,4 @@ python3 ../nova-windows/nova/tests/annotation-windows.py --packages "$NOVA_HOOK_
 
 以上不能替代原生桌面验收。检查输入法收到的 Ctrl/Alt 组合键、焦点、失焦、辅助码、翻页、主题、停用、卸载与降级。Linux 当前 1.0.6 仍须拒绝最低核心版本为 1.0.6.3 的包；不能为了通过测试降低版本要求。
 
-正式收录前，先让各端宿主具备一致行为，更新 Windows 固定的共享源码提交，完成安装与回退验收。按实际发行记录填写能力表和边界用例，不猜测 Beta 序号。移除相应的预览限制，保留此轮样本，调整历史矩阵预期，将验证过的源码迁入 plugins 并重建索引；包有变化必须递增版本。对外发布依赖新索引的安装包之前，先确认市场 main 上的索引和归档可用。
+正式收录前，先让各端宿主具备一致行为，更新 Windows 固定的共享源码提交，完成安装与回退验收。核对能力表和边界用例，不猜测 Beta 序号。移除相应的预览限制，保留此轮样本，调整历史矩阵预期，将验证过的源码迁入 plugins 并重建索引；包有变化必须递增版本。对外发布依赖新索引的安装包之前，先确认市场 main 上的索引和归档可用。
