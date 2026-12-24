@@ -1,0 +1,12 @@
+id: component-lookup
+type: hook
+name: 拆字反查
+version: 1.0.0
+author: Nova
+license: MIT
+min_nova: 1.0.6.3
+api_version: 2
+description: 连打部件读音找生僻字，例如火火火火出燚、牛牛牛出犇，不改变首选。
+files:
+  README.md: 6aa5d81b00f6e7d0807f0b504224bafab7da4c9a0cf8b8772f1dba56b26abcc3
+  hook.lua: 6cd4a984d7f074d0b11911e3f27edd9f48df60ee9aa9ef94593c32e532fe2d47

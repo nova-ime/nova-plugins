@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T17:08:21Z",
+  "updated_at": "2026-12-24T02:07:37Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -152,6 +152,22 @@
       "sha256": "08d0bff9ebb270975e8d026d44435fd54f233bc3847e7c25a96c168bdad1c86f",
       "size": 191851,
       "readme": "# 万象形码辅助码\n\n万象形码来自万象拼音，是两字母的形码，收字多，常用字和生僻字都能用它选。在一个字的拼音后面加上它的辅助码，候选里就只留下对得上的同音字，不用翻页找。全拼和所有双拼都能用。\n\n1. 在插件中心安装并打开「万象形码」。\n2. 打开 Nova 设置的「输入方式」页，把辅助码换成「万象形码」。\n3. 打拼音时，在要定的字后面按住 Shift 打 1 到 2 个辅助码字母（也可以先按反引号 `` ` `` 再打小写字母）。\n\n码表来自万象拼音（amzxyz），CC-BY-4.0。\n"
+    },
+    {
+      "id": "component-lookup",
+      "type": "hook",
+      "name": "拆字反查",
+      "version": "1.0.0",
+      "min_nova_version": "1.0.6.3",
+      "author": "Nova",
+      "license": "MIT",
+      "description": "连打部件读音找生僻字，例如火火火火出燚、牛牛牛出犇，不改变首选。",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/component-lookup.novaplugin",
+      "download_url": "",
+      "sha256": "ed7c03c21643fad15c82d59e9cb55402a55f6d1e958d396d86cf74b868935467",
+      "size": 2359,
+      "readme": "# 拆字反查\n\n不认识字时，把部件的读音连续打出来，不要中途上屏。按面板上的候选编号选择合成字。\n\n- 火火 → 炎，火火火 → 焱，火火火火 → 燚（全拼 huohuohuohuo，自然码 hohohoho）。\n- 金金金 → 鑫，土土土 → 垚，牛牛牛 → 犇。\n- 日月 → 明，不正 → 歪，门马 → 闯。\n\n只查当前整段编码，使用本地收录的拆法，不是任意汉字自动合成。原首选不变。\n"
     },
     {
       "id": "daniu",
