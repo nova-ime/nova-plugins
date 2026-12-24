@@ -1,0 +1,45 @@
+version: 1
+name: "龙娘"
+author: "Violet"
+appearance: light
+font:
+  face: "华文行楷"
+  mono: "华文行楷"
+  size: 16
+  latin: "华文行楷"
+  preedit_size: 0
+layout:
+  edge: 8
+  column_gap: 9
+  row_height: 1.5
+  chip_height: 1.5
+  backdrop: auto
+  preedit_position: auto
+  preedit_gap: 6
+style:
+  chip_padding: 6
+  chip_radius: 6
+  card_radius: 8
+  connector: bar
+  branch: rounded
+  divider: line
+  syllable_separator: space
+  selected_char: invert
+  preview_alt: dashed
+colors:
+  alt_fill: "#f3f5ff"
+  alt_hover: "#e6e2ff"
+  blue: "#ddeaff"
+  branch: "#9498ca"
+  card: "#fafaff"
+  chip_text: "#333858"
+  dim: "#646887"
+  divider: "#CCC9F6"
+  focus: "#584ad2"
+  focus_text: "#ffffff"
+  green: "#cef4e3"
+  orange: "#ffe6c9"
+  preedit: "#5147BC"
+  purple: "#ebe0ff"
+  share: "#606793"
+  text: "#24264b"
