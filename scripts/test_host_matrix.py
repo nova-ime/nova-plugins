@@ -61,7 +61,11 @@ def expected(item, platform, version):
         return True
     if item["id"] in HOOKS:
         return compare_versions(version, "1.0.6.3-beta.10") >= 0
-    if compare_versions(version.split("-")[0], item.get("min_nova_version") or "0") < 0:
+    # Frozen macOS v1.0.6.3-beta.1 shipped both validators with numeric
+    # core 1.0.6 (NovaPlugins.swift:345 and novaplugin.py:125). They reject
+    # every higher min_nova, regardless of the release tag on the installer.
+    core = "1.0.6" if (platform, version) == ("macos", "1.0.6.3-beta.1") else version.split("-")[0]
+    if compare_versions(core, item.get("min_nova_version") or "0") < 0:
         return False
     # Frozen expectations independent of the registry generator. The first
     # mode-switch archive never had a working runtime; this tests schema only.
