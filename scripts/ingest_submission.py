@@ -17,7 +17,7 @@
 import argparse
 import hashlib
 import json
-import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,10 +31,6 @@ import build_registry  # noqa: E402
 
 MAX_DOWNLOAD = build_registry.MAX_MODEL_BYTES
 QUANPIN = ROOT / "scripts" / "nova_quanpin.txt"
-
-
-def version_key(v: str):
-    return tuple(int(x) for x in re.findall(r"\d+", v or ""))
 
 
 def download(url: str, dest: Path) -> int:
@@ -54,12 +50,14 @@ def download(url: str, dest: Path) -> int:
     return total
 
 
-def existing_version(pid: str):
-    folder = ROOT / "plugins" / pid
+def existing_version(pid: str, repo_root: Path = ROOT):
+    if not pid or not novaplugin.ID_RE.match(pid):
+        return None, None
+    folder = repo_root / "plugins" / pid
     if (folder / "manifest.yaml").is_file():
         m, _ = novaplugin.parse_manifest((folder / "manifest.yaml").read_text(encoding="utf-8"))
         return "plugins", str(m.get("version", ""))
-    ext = ROOT / "external.json"
+    ext = repo_root / "external.json"
     if ext.is_file():
         raw = json.loads(ext.read_text(encoding="utf-8"))
         items = raw.get("plugins") if isinstance(raw, dict) else raw
@@ -69,12 +67,12 @@ def existing_version(pid: str):
     return None, None
 
 
-def write_external(m: dict, files: dict, url: str, digest: str, size: int):
-    ext = ROOT / "external.json"
+def write_external(m: dict, files: dict, url: str, digest: str, size: int, repo_root: Path = ROOT):
+    ext = repo_root / "external.json"
     raw = json.loads(ext.read_text(encoding="utf-8")) if ext.is_file() else []
     items = raw.get("plugins") if isinstance(raw, dict) else raw
     items = [i for i in (items or []) if not (isinstance(i, dict) and i.get("id") == m["id"])]
-    readme = files.get("README.md", b"").decode("utf-8", errors="replace")
+    readme = build_registry.extract_readme(files, "") if "README.md" in files else ""
     entry = {
         "id": m["id"],
         "type": m["type"],
@@ -98,19 +96,24 @@ def write_external(m: dict, files: dict, url: str, digest: str, size: int):
     ext.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def write_folder(pid: str, files: dict, manifest_text: str):
-    folder = ROOT / "plugins" / pid
+def write_folder(pid: str, files: dict, manifest_text: str, repo_root: Path = ROOT):
+    folder = repo_root / "plugins" / pid
     if folder.exists():
         for p in folder.iterdir():
-            p.unlink()
+            if p.is_dir() and not p.is_symlink():
+                shutil.rmtree(p)
+            else:
+                p.unlink()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "manifest.yaml").write_text(manifest_text, encoding="utf-8")
+    normalized_manifest = manifest_text.replace("\r\n", "\n").replace("\r", "\n")
+    (folder / "manifest.yaml").write_text(normalized_manifest, encoding="utf-8")
     for name, data in files.items():  # names already passed novaplugin's file-name rules: no paths, no dotfiles
         (folder / name).write_bytes(data)
 
 
-def ingest(url: str, dry_run: bool, local_file: str = None):
+def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = None):
     """Returns (ok, lines, meta). `lines` is the Markdown report body."""
+    repo_root = Path(repo_root).resolve() if repo_root else ROOT
     lines, meta = [], {}
     with tempfile.TemporaryDirectory() as tmp:
         pkg = Path(tmp) / "submission.novaplugin"
@@ -135,6 +138,13 @@ def ingest(url: str, dry_run: bool, local_file: str = None):
     errors += e2
     pid, ptype, ver = str(m.get("id", "")), str(m.get("type", "")), str(m.get("version", ""))
     meta.update(id=pid, type=ptype, version=ver, name=str(m.get("name", "")), size=size, sha256=digest)
+    if build_registry.preview_only(m):
+        errors.append("capture_keys 尚未发布，只允许离线联调")
+    elif not errors:
+        try:
+            build_registry.contract(m)
+        except ValueError as exc:
+            errors.append(str(exc))
     if "README.md" not in files:
         errors.append("插件市场要求包里带 README.md（插件中心详情页显示它）")
     if not str(m.get("description", "")).strip():
@@ -142,10 +152,10 @@ def ingest(url: str, dry_run: bool, local_file: str = None):
     se = build_registry.size_error(pid, ptype, size)
     if se:
         errors.append(se)
-    where, old = existing_version(pid) if pid else (None, None)
+    where, old = existing_version(pid, repo_root)
     if old is not None:
         meta["update_of"] = old
-        if version_key(ver) <= version_key(old):
+        if novaplugin.compare_versions(ver, old) <= 0:
             errors.append(f"已上架的 {pid} 是 {old}，投稿版本 {ver} 必须更高")
         if (where == "external") != (ptype == "model"):
             errors.append(f"{pid} 已经以另一种方式上架（{where}），请联系维护者")
@@ -164,13 +174,13 @@ def ingest(url: str, dry_run: bool, local_file: str = None):
         lines.append("\n校验通过（试运行，未写入仓库）。")
         return True, lines, meta
     if ptype == "model":
-        write_external(m, files, url, digest, size)
+        write_external(m, files, url, digest, size, repo_root)
         lines.append("\n校验通过：模型插件登记到 `external.json`（模型文件不进本仓库，用户从上面的地址下载并按 SHA-256 校验）。")
     else:
-        write_folder(pid, files, text)
+        write_folder(pid, files, text, repo_root)
         lines.append(f"\n校验通过：文件已放入 `plugins/{pid}/`，由 `build_registry.py` 重新打包。")
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_registry.py")], cwd=ROOT,
-                       capture_output=True, text=True)
+    cmd = [sys.executable, str(ROOT / "scripts" / "build_registry.py"), "--root", str(repo_root)]
+    r = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
     if r.returncode != 0:
         out = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(("✗", "    错误", "  - "))]
         lines.append("\n**重建 registry.json 失败：**\n```\n" + "\n".join(out[-40:]) + "\n```")
@@ -185,8 +195,9 @@ def main():
     ap.add_argument("--meta", help="写出 JSON（id / type / version …），给 workflow 用")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--file", help="本地测试用：直接读这个包，不下载（url 只用于登记）")
+    ap.add_argument("--root", default=str(ROOT), help="目标仓库根目录（默认本仓库）")
     a = ap.parse_args()
-    ok, lines, meta = ingest(a.url.strip(), a.dry_run, a.file)
+    ok, lines, meta = ingest(a.url.strip(), a.dry_run, a.file, Path(a.root))
     Path(a.report).write_text("\n".join(lines) + "\n", encoding="utf-8")
     if a.meta:
         Path(a.meta).write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
