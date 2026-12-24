@@ -91,8 +91,8 @@ manifest 只支持 YAML 的一个子集（Python、Swift、C++、Lua 各有一�
 **字段规则**：
 
 - `id`：`^[a-z0-9_-]{1,64}$`，不能是 `quanpin`（Nova 保留）。用户导入的插件和内置插件同 id 时，用户的那份优先；类型不同则不用。
-- `version`：校验不检查格式，但插件市场判断「有没有新版本」时只取版本号里的数字串逐段比较：`1.0.0-rc1` 会被当成 `1.0.0.1`，比 `1.0.0` 还新。**只用纯数字点分版本号**。
-- `min_nova`：最低 Nova 版本，同样按数字比较。高于当前版本（`1.0.6`）的插件会被拒绝。manifest 里只能写 `min_nova`；`min_nova_version` 是 `registry.json` / `external.json` 里的字段名，写进 manifest 会报「未知字段」。
+- `version`：校验不检查格式，插件市场按统一版本序判断是否高于已上架版本：先逐段比数字（少的段当 `0`，如 `1.0 == 1.0.0`），数字相同时 `alpha < beta < rc < 正式版`（如 `1.0.0-beta.1 < 1.0.0`）。建议仍优先使用点分数字版本号。
+- `min_nova`：最低 Nova 版本，按同一套版本序比较。高于当前版本（`1.0.6.3`）的插件会被拒绝。manifest 里只能写 `min_nova`；`min_nova_version` 是 `registry.json` / `external.json` 里的字段名，写进 manifest 会报「未知字段」。
 - `replaced_in_nova`（不写在 manifest 里）：插件从哪个 Nova 版本起被本体取代（例如模糊音 1.0.6.3 起内置），由市场维护者写进仓库根目录的 `market_limits.json`，构建时并进 `registry.json`。本机 Nova 版本（去掉 `-beta.N` 后缀）大于等于它时插件中心不再列出这个插件，旧版本的补丁版（如 1.0.6.2.1）仍能看到；已经装了的照常可用。只放在索引里，是因为已发布的旧版校验器遇到 manifest 里不认识的字段会拒绝安装，而还需要这个插件的正是旧版用户。
 - `description`：一句话说明。校验不强制，但提交到插件市场时必须非空。
 
@@ -495,16 +495,22 @@ bindings:
 |---|---|
 | `version`、`name`、`author` | 文字（`version` 运行时不用） |
 | `appearance` | `light` / `dark`，不写按 `dark`。「跟随系统」时按它归到浅色或深色组 |
-| `font:` `face`、`mono` | 字体名，空为系统字体；`face` 可写多个，逗号分隔 |
-| `font:` `size` | 10–40 |
-| `shape:` `card_radius` 0–24、`chip_radius` 0–16、`edge` 2–30、`chip_padding` 2–24、`column_gap` 0–40 | 数字，超出范围会被夹到边界 |
-| `shape:` `row_height`、`chip_height` | 字号的倍数，1.1–2.5 |
-| `colors:` `blue purple orange green chip_text focus focus_text alt_fill alt_hover card text dim share branch` | `"#RRGGBB"` 或 `"#RRGGBBAA"` |
+| `font:` `face`、`latin`、`mono` | 字体名，空为系统字体；`face` 可写多个，逗号分隔；`latin` 为正文拉丁字母与数字（1.0.6.3+） |
+| `font:` `size`、`preedit_size` | 10–40；`preedit_size` 指定编码行字号（1.0.6.3+） |
+| `layout:` `mode`、`backdrop`、`preedit_position`、`preedit_gap`、`edge`、`column_gap`、`row_height`、`chip_height`、`item_gap`、`candidate_direction` | 整体排版与编码行位置（1.0.6.3+，兼容旧 `shape:` 写法） |
+| `style:` `card_radius`、`chip_radius`、`chip_padding`、`connector`、`branch`、`divider`、`syllable_separator`、`selected_char`、`preview_alt`、`candidate_container`、`highlight`、`label_format` | 元素矢量样式与音节间隔（1.0.6.3+） |
+| `shape:` `card_radius` 0–24、`chip_radius` 0–16、`edge` 2–30、`chip_padding` 2–24、`column_gap` 0–40、`row_height`、`chip_height` | 兼容字段，超出范围会被夹到边界；`row_height` / `chip_height` 为字号倍数（1.1–2.5） |
+| `colors:` `blue purple orange green chip_text focus focus_text alt_fill alt_hover card text dim share branch preedit divider connector` | `"#RRGGBB"` 或 `"#RRGGBBAA"`（`preedit`、`divider`、`connector` 为 1.0.6.3+） |
 
 - **颜色值必须加引号**：不加引号时 `#` 会被当成注释开头，这一项读成空值后被跳过。
 - 数字、颜色写错的行加载时跳过，用默认值。
 - manifest 里的 `appearance` 能通过校验，但运行时只看 `theme.yaml` 里的。
 - 插件 `id` 和内置主题（`light`、`dark`、`colorblind`、`colorblind-light`）或用户目录里同名主题文件重名时，这个主题插件不会出现在列表里。
+- **可选预览图 `preview.png` 与静态皮肤 `skin.yaml`（1.0.6.3+，manifest 写 `min_nova: 1.0.6.3`）**：
+  - `preview.png`：合法 PNG，大小 ≤ 2 MB，单边 ≤ 2048 px，总像素 ≤ 2,097,152 px；须登记在 `manifest.yaml` 的 `files:` 中。
+  - `skin.yaml`（≤ 16 KB，UTF-8）：必填 `version: 1`、`frame`（PNG）、`slice: [左, 上, 右, 下]`；可选 `wrap`（`panel` / `main_row`）、`frame_padding`（4 个 0–256 整数）、`min_width`、`frame_height`、`decorations`（最多 16 层，支持 `image`、`side`、`mode`、`layer`、`width`、`x`、`y`、`opacity`、`spacing`、`count`、`avoid`）。
+  - `skin.yaml` 引用的全部 PNG 单边 ≤ 2048 px、总大小 ≤ 8 MB、总像素 ≤ 4,194,304 px，`slice` 不可超出框图尺寸；包内除 `preview.png` 外不得包含未被 `skin.yaml` 引用的孤立 PNG。
+  - 投稿到插件市场时，`skin.yaml`、`preview.png` 与全部装饰 PNG 随 `.novaplugin` 一并确定性打包；含 `skin.yaml` 的主题由市场索引自动生成 `compat`（`theme:skin-v1`：macOS `1.0.6.3-beta.6`+ / Windows `1.0.6.3-beta.8`+）并在详情页顶部附加适用版本提示，不向 `manifest.yaml` 新增未知字段以保持旧版客户端兼容。
 
 `manifest.yaml`：
 

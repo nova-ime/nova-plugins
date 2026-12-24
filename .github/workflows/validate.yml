@@ -32,4 +32,5 @@ jobs:
           NOVA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           python3 scripts/test_plugin_compat.py
+          python3 scripts/test_theme_submission.py
           python3 scripts/preview_hooks.py

@@ -86,7 +86,7 @@ def extract_readme(files: dict, description: str) -> str:
     text = raw.decode("utf-8")
     if text.startswith("\ufeff"):
         text = text[1:]
-    return text
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 # 插件中心（macOS MarketplaceClient.swift / Windows NovaMarketplace.h）拒绝下载超过此大小的包。
@@ -291,7 +291,14 @@ def validate_one_dir(pdir: Path, syllables, base_chars, *, for_market=True):
     return m, files, text, errs, warnings
 
 
-def validate_one_zip(zpath: Path, syllables, base_chars):
+def _display_path(path: Path, base: Path) -> Path:
+    try:
+        return path.relative_to(base)
+    except ValueError:
+        return path
+
+
+def validate_one_zip(zpath: Path, syllables, base_chars, expected_files=None, expected_text=None):
     try:
         files, text, read_errs = novaplugin.read_zip(zpath)
     except (zipfile.BadZipFile, OSError) as exc:
@@ -299,15 +306,24 @@ def validate_one_zip(zpath: Path, syllables, base_chars):
     if text is None:
         return read_errs + ["没有 manifest.yaml"]
     _, chk_errs, _ = novaplugin.check(files, text, syllables, base_chars, None)
-    return read_errs + chk_errs
+    errs = read_errs + chk_errs
+    if expected_text is not None and text.replace("\r\n", "\n").replace("\r", "\n") != expected_text.replace("\r\n", "\n").replace("\r", "\n"):
+        errs.append("zip 内 manifest.yaml 与插件目录不一致，请重新运行 build_registry.py")
+    if expected_files is not None and files != expected_files:
+        errs.append("zip 内文件内容与插件目录不一致，请重新运行 build_registry.py")
+    return errs
 
 
 def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, external_path: Path,
-                   syllables, base_chars) -> int:
+                   syllables, base_chars, limits_path: Path = None) -> int:
     plugin_dirs = iter_plugin_dirs(plugins_dir)
     if not plugin_dirs:
         print(f"✗ 未在 {plugins_dir} 找到任何插件目录", file=sys.stderr)
         return 1
+
+    base_root = registry_path.parent
+    if limits_path is None:
+        limits_path = base_root / LIMITS_FILE
 
     errors = []
     expected_records = []
@@ -323,17 +339,17 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
                 print(f"    错误：{e}")
             errors.extend(f"{pid}: {e}" for e in errs)
             continue
-        print(f"✓ {pdir.relative_to(REPO_ROOT)}（{pid}，{m.get('type')}）")
+        print(f"✓ {_display_path(pdir, base_root)}（{pid}，{m.get('type')}）")
         for w in warnings:
             print(f"    提示：{w}")
 
         pkg_rel = f"dist/{pid}.novaplugin"
-        pkg_path = REPO_ROOT / pkg_rel
+        pkg_path = dist_dir / f"{pid}.novaplugin"
         if not pkg_path.is_file():
             errors.append(f"缺少打包产物：{pkg_rel}")
             continue
 
-        zip_errs = validate_one_zip(pkg_path, syllables, base_chars)
+        zip_errs = validate_one_zip(pkg_path, syllables, base_chars, expected_files=files, expected_text=text)
         if zip_errs:
             for ze in zip_errs:
                 errors.append(f"{pkg_rel}: {ze}")
@@ -351,7 +367,7 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
 
     ext_records = load_external_entries(external_path, local_ids, errors)
     expected_records.extend(ext_records)
-    apply_market_limits(expected_records, REPO_ROOT / LIMITS_FILE, errors)
+    apply_market_limits(expected_records, limits_path, errors)
 
     if not registry_path.is_file():
         errors.append(f"缺少索引文件：{registry_path}")
@@ -405,11 +421,16 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
 
 
 def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, external_path: Path,
-                   syllables, base_chars, do_seal: bool, updated_at_arg: str) -> int:
+                   syllables, base_chars, do_seal: bool, updated_at_arg: str,
+                   limits_path: Path = None) -> int:
     plugin_dirs = iter_plugin_dirs(plugins_dir)
     if not plugin_dirs:
         print(f"✗ 未在 {plugins_dir} 找到任何插件目录", file=sys.stderr)
         return 1
+
+    base_root = registry_path.parent
+    if limits_path is None:
+        limits_path = base_root / LIMITS_FILE
 
     if do_seal:
         for pdir in plugin_dirs:
@@ -429,7 +450,7 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
                 print(f"    错误：{e}")
             errors.extend(f"{pid}: {e}" for e in errs)
             continue
-        print(f"✓ {pdir.relative_to(REPO_ROOT)}（{pid}，{m.get('type')}）")
+        print(f"✓ {_display_path(pdir, base_root)}（{pid}，{m.get('type')}）")
         for w in warnings:
             print(f"    提示：{w}")
         approved = None
@@ -471,7 +492,7 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
 
     records.extend(ext_records)
     limit_errors = []
-    apply_market_limits(records, REPO_ROOT / LIMITS_FILE, limit_errors)
+    apply_market_limits(records, limits_path, limit_errors)
     if limit_errors:
         print("\n构建中止：", file=sys.stderr)
         for e in limit_errors:
@@ -501,7 +522,7 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
     )
 
     total_bytes = sum(r["size"] for r in records if r["package"])
-    print(f"\n✓ 已生成 {registry_path.relative_to(REPO_ROOT)}（{len(records)} 个插件，dist/ 总大小 {total_bytes:,} 字节）")
+    print(f"\n✓ 已生成 {_display_path(registry_path, base_root)}（{len(records)} 个插件，dist/ 总大小 {total_bytes:,} 字节）")
     return 0
 
 
@@ -512,6 +533,7 @@ def main() -> int:
     parser.add_argument("--quanpin", default=str(SCRIPT_DIR / "nova_quanpin.txt"), help="Path to nova_quanpin.txt")
     parser.add_argument("--base", default="", help="Optional path to nova_wx.base.txt for aux 99%% coverage check")
     parser.add_argument("--updated-at", default="", help="Override updated_at ISO-8601 UTC timestamp")
+    parser.add_argument("--root", default=str(REPO_ROOT), help="Repository root containing plugins/, dist/, registry.json")
     args = parser.parse_args()
 
     quanpin_path = Path(args.quanpin) if args.quanpin else None
@@ -528,15 +550,18 @@ def main() -> int:
             return 1
         base_chars = novaplugin.load_base_chars(base_path)
 
-    plugins_dir = REPO_ROOT / "plugins"
-    dist_dir = REPO_ROOT / "dist"
-    registry_path = REPO_ROOT / "registry.json"
-    external_path = REPO_ROOT / "external.json"
+    repo_root = Path(args.root).resolve()
+    plugins_dir = repo_root / "plugins"
+    dist_dir = repo_root / "dist"
+    registry_path = repo_root / "registry.json"
+    external_path = repo_root / "external.json"
+    limits_path = repo_root / LIMITS_FILE
 
     if args.check:
-        return run_check_mode(plugins_dir, dist_dir, registry_path, external_path, syllables, base_chars)
+        return run_check_mode(plugins_dir, dist_dir, registry_path, external_path, syllables, base_chars,
+                              limits_path=limits_path)
     return run_build_mode(plugins_dir, dist_dir, registry_path, external_path, syllables, base_chars,
-                          do_seal=args.seal, updated_at_arg=args.updated_at)
+                          do_seal=args.seal, updated_at_arg=args.updated_at, limits_path=limits_path)
 
 
 if __name__ == "__main__":
