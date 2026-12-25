@@ -231,7 +231,7 @@ return {
             return nil
         end
 
-        if #cands > 0 then
+        if cands[1] then
             local t = cands[1].type
             if t == "nova_phrase" or t == "english" or t == "date" then
                 return nil
@@ -256,7 +256,7 @@ return {
         local input_len = #info.input
         local last = blocks[n_blocks]
         local full_cover = (last.to == input_len)
-        if full_cover and #cands > 0 and cands[1]._end and cands[1]._end ~= input_len then
+        if full_cover and cands[1] and cands[1]._end and cands[1]._end ~= input_len then
             full_cover = false
         end
         if not full_cover then return nil end
@@ -349,7 +349,7 @@ return {
             end
         end
 
-        if allow_list and whole_emojis and #cands > 0 then
+        if allow_list and whole_emojis and cands[1] then
             return build_list_with_emojis(cands, whole_emojis, max_alts, input_len)
         end
         return nil

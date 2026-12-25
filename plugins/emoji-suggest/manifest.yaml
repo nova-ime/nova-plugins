@@ -1,7 +1,7 @@
 id: emoji-suggest
 type: hook
 name: 语义表情联想
-version: 1.0.0
+version: 1.0.1
 author: logicrw
 license: GPL-3.0
 min_nova: 1.0.6
@@ -20,4 +20,4 @@ settings:
 files:
   README.md: 4dfc490eeefed1efc0206b265da61795d3307867416147c015dc68b7e0e91a6f
   emoji_dict.tsv: 86d476a5740013a951a0fb2c64c8ec3f680ad48c6b6ef0925ca5b891379c2031
-  hook.lua: 51f577774aea2ac684cacb2e77fe4d524b83905e8e59c1255b4e3e62076c4edf
+  hook.lua: acfbae7656bba879e8cda586fa84d7b04d5d588df3b8d299565e5f230c614ae0

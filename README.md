@@ -50,7 +50,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `focus-back` | 选错词重新选 | 用 Shift+↑ 或 F1 回到上一词块，Shift+↓ 前进。感谢 [sinper](https://github.com/sinper-zyj/nova-focus-back) 投稿 |
 | | `pending-punctuation` | 标点暂存 | 标点留在输入框里作为分句边界，整段打完按空格一次上屏（需 Nova 1.0.6+） |
 | **输入增强** | `abbrev-memory` | 英文缩写与选词记忆 | 打常用英文缩写可以选完整写法，选得多的排到前面 |
-| **输入增强** | `english-complete` | 英文词头补全 | 全拼中英混输时，英文词打满 4 个字母就能从备选里选完整单词 |
+| | `english-complete` | 英文词头补全 | 全拼中英混输时，英文词打满 4 个字母就能从备选里选完整单词 |
 | | [`keymap-letter-cursor`](plugins/keymap-letter-cursor) | 字母光标键位 | 全拼输入 `nihao` 后按 Ctrl+H，光标停在 `ni\|hao`。支持循环跳转，可改用 Alt。需 Nova 1.0.6.3-beta.10 起，改编自 [ayhfgkx 的投稿 #9](https://github.com/nova-ime/nova-plugins/pull/9) |
 | | [`aux-code-hint`](plugins/aux-code-hint) | 候选辅助码 | 在单字候选旁显示辅助码。使用自然码辅助码时，输入 `ni` 可见「尼」的提示 `u`，输入 `niU` 筛字。需 Nova 1.0.6.3-beta.10 起，改编自 [ayhfgkx 的投稿 #10](https://github.com/nova-ime/nova-plugins/pull/10) |
 | | `sp-jianpin` | 双拼简拼 | 只打声母也能出词（`wm` 出「我们」），简拼出的词放在备选里 |
