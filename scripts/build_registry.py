@@ -95,10 +95,10 @@ MAX_MODEL_BYTES = 4 * 1024 * 1024 * 1024       # 模型插件 4 GiB
 
 
 def size_error(pid: str, ptype: str, size: int):
-    cap = MAX_MODEL_BYTES if ptype == "model" else MAX_PLUGIN_BYTES
+    cap = MAX_MODEL_BYTES if ptype in ("model", "voice") else MAX_PLUGIN_BYTES
     if size > cap:
         return (f"{pid}：包大小 {size:,} 字节超过插件中心下载上限 {cap:,} 字节"
-                f"（{'模型 4 GiB' if ptype == 'model' else '非模型插件 32 MiB'}），上架后用户会下载失败")
+                f"（{'模型 4 GiB' if ptype in ('model', 'voice') else '非模型插件 32 MiB'}），上架后用户会下载失败")
     return None
 
 

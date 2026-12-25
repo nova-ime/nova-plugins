@@ -25,7 +25,7 @@ from pathlib import Path
 
 ID_RE = re.compile(r"^[a-z0-9_-]{1,64}$")
 FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
-TYPES = ("shuangpin", "aux", "table", "dict", "theme", "keymap", "phrase", "hook", "algebra", "model", "punct", "font")
+TYPES = ("shuangpin", "aux", "table", "dict", "theme", "keymap", "phrase", "hook", "algebra", "model", "punct", "font", "voice")
 REQUIRED = ("id", "type", "name", "version", "author", "license", "files")
 NEEDS = {
     "shuangpin": "keys.tsv",
@@ -39,6 +39,7 @@ NEEDS = {
     "algebra": "rules.tsv",
     "model": "model.gguf",
     "punct": "symbols.yaml",
+    "voice": "model.int8.onnx",
 }
 COMMON_MANIFEST_KEYS = {
     "id", "type", "name", "version", "author", "license", "files",
@@ -57,6 +58,7 @@ TYPE_MANIFEST_KEYS = {
     "model": {"arch", "role", "tokenizer", "context", "tau", "repick_tau", "reranker_weight", "eval", "charmap", "rare"},
     "punct": set(),
     "font": {"families"},
+    "voice": set(),
 }
 ALLOWED_CAPABILITIES = {"candidate_annotation", "clear_composition", "override_empty_tree", "navigation", "capture_keys", "toggle_mode", "transform_text"}
 ALLOWED_HOOK_POINTS = {
@@ -146,6 +148,8 @@ FORBIDDEN = {".lua", ".py", ".pyc", ".sh", ".bash", ".zsh", ".command", ".js", "
 MODEL_ONLY_EXTS = {".gguf", ".json"}
 # 只有字体插件可以带这些扩展名。
 FONT_ONLY_EXTS = {".ttf", ".otf", ".ttc"}
+# 只有语音模型插件可以带这些扩展名。
+VOICE_ONLY_EXTS = {".onnx"}
 # 可选 README.md 上限：256 KB。
 README_MAX_BYTES = 256 * 1024
 # 打包工具顺手带进来的，导入时忽略。
@@ -1277,6 +1281,18 @@ def check_font(files, errors):
         errors.append("font 插件至少要有一个字体文件（.ttf / .otf / .ttc）")
 
 
+def check_voice(files, errors):
+    for name, data in sorted(files.items()):
+        ext = Path(name).suffix.lower()
+        if ext in VOICE_ONLY_EXTS:
+            if not data:
+                errors.append(f"{name} 为空")
+        elif ext in (".txt", ".json") or name in ("README.md", "LICENSE", "LICENSE.txt"):
+            pass
+        else:
+            errors.append(f"{name}：voice 插件只能包含语音模型及词表文件（.onnx / .txt / .json）、README.md 或 LICENSE")
+
+
 def check_files(files, m, errors):
     """files: {文件名: 字节}（不含 manifest.yaml）。"""
     listed = m.get("files")
@@ -1288,10 +1304,12 @@ def check_files(files, m, errors):
         ext = Path(name).suffix.lower()
         if ext in FORBIDDEN and not (ptype == "hook" and name == "hook.lua"):
             errors.append(f"{name}：插件只能带数据，不能带脚本或可执行文件")
-        elif ext in MODEL_ONLY_EXTS and ptype != "model":
+        elif ext in MODEL_ONLY_EXTS and not (ptype == "model" or (ptype == "voice" and ext == ".json")):
             errors.append(f"{name}：只有模型插件可以带 {ext} 文件")
         elif ext in FONT_ONLY_EXTS and ptype != "font":
             errors.append(f"{name}：只有字体插件可以带 {ext} 文件")
+        elif ext in VOICE_ONLY_EXTS and ptype != "voice":
+            errors.append(f"{name}：只有语音模型插件可以带 {ext} 文件")
         elif name not in listed:
             errors.append(f"{name} 不在 manifest 的 files 里")
         elif not isinstance(listed[name], str) or listed[name].lower() != sha256(data):
@@ -1405,6 +1423,8 @@ def check(files, manifest_text, syllables=None, base=None, folder_name=None):
         check_punct(files[need], errors)
     elif ptype == "font":
         check_font(files, errors)
+    elif ptype == "voice":
+        check_voice(files, errors)
     return m, errors, warnings
 
 

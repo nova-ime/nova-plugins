@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25T13:59:15Z",
+  "updated_at": "2026-12-25T14:47:26Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -806,6 +806,29 @@
       "sha256": "a6ae91b05486ffee74a652395c7b42202cdce0734259e37e2658476128088629",
       "size": 909271429,
       "readme": "# Nova-1 Ultra\n\nNova-1 里最准的一档，约 880 MB。需要高算力和充裕内存，配置一般的电脑打长句会卡，觉得慢可以换成 Large、内置 Nova-1 或 Lite。\n\n> **需要较高算力。** Mac 推荐用最新的 M 系列芯片，会用显卡加速；Windows 版暂时用处理器计算，推荐较新的高性能处理器，显卡加速会在后续版本加入。\n\n## 测试结果\n\n公开评测集 `nova-eval` 的 eval1（1435 句），自然码双拼在输入法里逐键实测，整句和原文一致才算对（逐字比较，他 / 她 / 它、的 / 地 / 得 也要和原文一致），数字为 Nova 1.0.6 实测：\n\n| 档位 | 整句准确率 |\n|---|---|\n| Nova-1 Lite | 77.8% |\n| Nova-1（内置） | 80.3% |\n| Nova-1 Large | 84.4% |\n| **Nova-1 Ultra** | **87.1%** |\n\n每键耗时（M4 Max 实测，用显卡计算，中位数）：8.4 ms；内置 Nova-1 为 1.0 ms。\n\n## 许可\n\nGPL-3.0。"
+    },
+    {
+      "compat": {
+        "requires": [
+          "type:voice"
+        ],
+        "macos": "1.0.6.3-beta.14",
+        "windows": "1.0.6.3-beta.14"
+      },
+      "id": "nova-voice-pack",
+      "type": "voice",
+      "name": "离线语音模型包",
+      "version": "1.0.0",
+      "min_nova_version": "1.0.6.3",
+      "author": "Nova",
+      "license": "Apache-2.0",
+      "description": "星语本地离线语音听写模型包（SenseVoice + X-ASR + 标点恢复 + VAD），约 420 MB，纯离线运行",
+      "homepage": "https://github.com/nova-ime/nova-model/releases/tag/voice-v1",
+      "package": "",
+      "download_url": "https://github.com/nova-ime/nova-model/releases/download/voice-v1/nova-voice-pack.novaplugin",
+      "sha256": "ef032dfb7f67186585f4d9860b38d7391d4eb5de0ae01fb5b0c17f7c0b5f3838",
+      "size": 440388530,
+      "readme": "适用版本：macOS 从 1.0.6.3-beta.14 起，Windows 从 1.0.6.3-beta.14 起。\n\n# Nova 离线语音模型包\n\n星语本地离线语音听写模型包（约 420 MB），完全在本机运行，不上传录音、不联网。\n\n## 包含组件\n\n- **SenseVoice Small (INT8)**：主声学识别底座\n- **X-ASR (INT8)**：自适应第二声学引擎，仅在不确定片段按需触发\n- **CT-Transformer（裁剪版）**：智能断句与标点恢复\n- **Silero VAD**：本地静音切分\n\n## 使用方式\n\n1. 安装后在星语设置中开启「离线语音输入」。\n2. macOS 默认按住 **Fn**（Windows 默认按住 **右 Alt**）说话，松开自动上屏，按 **Esc** 取消。\n3. 自动联动星语个人学词库与本地 Nova-1 语言模型进行上下文纠偏。"
     }
   ]
 }

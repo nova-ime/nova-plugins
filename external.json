@@ -59,6 +59,21 @@
       "sha256": "cd5e5b08c117505c596d01c39457b1d2c487ca78b561ed9da01ef5f0f4003fbc",
       "size": 21639650,
       "readme": "# 遍黑体（Plangothic）\n\n开源无衬线 CJK 扩展区字体（OFL-1.1），与 macOS 苹方、Windows 微软雅黑风格统一。\n\n## 覆盖范围\n\n- 覆盖 Unicode CJK 统一表意文字扩展区 A–I（`U+20000`–`U+323AF`），补齐系统自带字体缺失的生僻字形。\n- 启用后自动安装到用户系统字体目录（macOS `~/Library/Fonts` / Windows 用户字体目录），候选框与微信、浏览器、终端等目标应用均可正常显示，停用或卸载时自动清理。\n\n## 许可\n\nSIL Open Font License 1.1（OFL-1.1）。项目主页：<https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project>"
+    },
+    {
+      "id": "nova-voice-pack",
+      "type": "voice",
+      "name": "离线语音模型包",
+      "version": "1.0.0",
+      "min_nova_version": "1.0.6.3",
+      "author": "Nova",
+      "license": "Apache-2.0",
+      "description": "星语本地离线语音听写模型包（SenseVoice + X-ASR + 标点恢复 + VAD），约 420 MB，纯离线运行",
+      "homepage": "https://github.com/nova-ime/nova-model/releases/tag/voice-v1",
+      "download_url": "https://github.com/nova-ime/nova-model/releases/download/voice-v1/nova-voice-pack.novaplugin",
+      "sha256": "ef032dfb7f67186585f4d9860b38d7391d4eb5de0ae01fb5b0c17f7c0b5f3838",
+      "size": 440388530,
+      "readme": "# Nova 离线语音模型包\n\n星语本地离线语音听写模型包（约 420 MB），完全在本机运行，不上传录音、不联网。\n\n## 包含组件\n\n- **SenseVoice Small (INT8)**：主声学识别底座\n- **X-ASR (INT8)**：自适应第二声学引擎，仅在不确定片段按需触发\n- **CT-Transformer（裁剪版）**：智能断句与标点恢复\n- **Silero VAD**：本地静音切分\n\n## 使用方式\n\n1. 安装后在星语设置中开启「离线语音输入」。\n2. macOS 默认按住 **Fn**（Windows 默认按住 **右 Alt**）说话，松开自动上屏，按 **Esc** 取消。\n3. 自动联动星语个人学词库与本地 Nova-1 语言模型进行上下文纠偏。"
     }
   ]
 }

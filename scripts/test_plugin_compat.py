@@ -76,6 +76,7 @@ class Compatibility(unittest.TestCase):
                     ({"type": "hook", "capabilities": "toggle_mode, transform_text"}, 2),
                     ({"type": "theme", "files": {"skin.yaml": "digest"}}, 6 if platform == "macos" else 8),
                     ({"type": "font"}, 6 if platform == "macos" else 8),
+                    ({"type": "voice"}, 14),
                 ]:
                     with self.subTest(platform=platform, version=version, manifest=manifest):
                         errors = check_target(manifest, {}, platform, version)

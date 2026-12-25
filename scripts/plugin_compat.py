@@ -7,8 +7,8 @@ import zipfile
 import novaplugin as np
 
 VERSIONS = {
-    "macos": ["1.0.6", "1.0.6.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 4, 5, 6, 7, 8, 10)],
-    "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8, 10)],
+    "macos": ["1.0.6", "1.0.6.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14)],
+    "windows": ["1.0.6", "1.0.6.1", "1.0.6.1.1", "1.0.6.2"] + [f"1.0.6.3-beta.{n}" for n in (1, 2, 3, 4, 8, 10, 11, 12, 13, 14)],
 }
 
 # Exact packages tested on both Beta.10 desktops, including downgrade and
@@ -26,6 +26,7 @@ FLOORS = {
     "override_empty_tree": {"macos": "1.0.6", "windows": "1.0.6"},
     "theme:skin-v1": {"macos": "1.0.6.3-beta.6", "windows": "1.0.6.3-beta.8"},
     "type:font": {"macos": "1.0.6.3-beta.6", "windows": "1.0.6.3-beta.8"},
+    "type:voice": {"macos": "1.0.6.3-beta.14", "windows": "1.0.6.3-beta.14"},
     "toggle_mode": {"macos": "1.0.6.3-beta.2", "windows": "1.0.6.3-beta.2"},
     "transform_text": {"macos": "1.0.6.3-beta.2", "windows": "1.0.6.3-beta.2"},
 }
@@ -51,6 +52,8 @@ def contract(m, *, for_market=True):
         features.add("theme:skin-v1")
     if m.get("type") == "font":
         features.add("type:font")
+    if m.get("type") == "voice":
+        features.add("type:voice")
     if not features:
         return {}
     unknown = features - set(FLOORS)
