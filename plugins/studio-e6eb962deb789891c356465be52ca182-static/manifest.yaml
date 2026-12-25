@@ -1,0 +1,24 @@
+id: studio-e6eb962deb789891c356465be52ca182-static
+type: theme
+name: "龙娘"
+version: 1.0.6
+api_version: 1
+author: "Violet"
+license: "CC BY-NC-SA 4.0"
+source: "B站 @ZipZipPipe"
+appearance: light
+min_nova: "1.0.6.3"
+description: "星语皮肤工坊 · 静态图片皮肤"
+files:
+  README.md: 8b07a12139ee3a0800b31bf5cdce2116494c4fd3b7b7b3b160c3b9c9c52ca686
+  frame.png: 35b750be796bfe6e8f75676f66cb08de78b4a0219287a8d3aeaaecc2d271e183
+  layer-1.png: 136078bf0d4d6a7432770c8a68254f5b39d493c558a47d2fb7ec7299a4f96b2f
+  layer-2.png: 36dbe2a41116fb75aac11b420686cee6e7d3cd2a6f92c9a09727b142ce5b303d
+  layer-3.png: 34a19aa4c25da667614057ac614fd889123f7f6ec0523328353da2ab54f6b70c
+  layer-4.png: 1f62e35eb800ba883560e06495faef05bcf97035545d8f6b8b1d5ad3bc4d57b6
+  layer-5.png: 2b87b43643f059d5f19214c078bca87ff260d5a77039a2222ed780674804ec04
+  layer-6.png: d10cfa18a5c72ef112e4574e535cc42bdec65e896b588e6e3c5ec5ce050dfaac
+  layer-7.png: 03d8778ac2cb763898d455c83af0b2f6e739dfbc488fc58c5ab7c0f1f542ea2b
+  preview.png: 295ef23ddfa2329a1e319dca8c1b0bd60928adef5fb5e92adf5cdaf89cc10f25
+  skin.yaml: 8cf334641148d66422fd8cad514338b06de7e91fcadb4cb0707357843b0d7704
+  theme.yaml: 7c3d54e79d036776ef131bae35117e64d6c165dba67e8d5d1b42dceded6c159b

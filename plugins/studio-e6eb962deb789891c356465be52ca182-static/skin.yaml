@@ -1,0 +1,15 @@
+version: 1
+wrap: main_row
+frame: frame.png
+slice: [28, 28, 28, 28]
+frame_padding: [28, 0, 28, 0]
+min_width: 200
+frame_height: 82
+decorations:
+  - {image: layer-1.png, layer: foreground, side: left, mode: start, width: 44, x: 52, y: -24}
+  - {image: layer-2.png, layer: foreground, side: left, mode: start, width: 80, x: -12, y: -43}
+  - {image: layer-3.png, layer: foreground, side: left, mode: end, width: 56, x: -15, y: 23}
+  - {image: layer-4.png, layer: foreground, side: left, mode: center, width: 29, x: -7, y: -6}
+  - {image: layer-5.png, layer: foreground, side: right, mode: start, width: 102, x: 12, y: -57}
+  - {image: layer-6.png, layer: foreground, side: right, mode: end, width: 64, x: 8, y: 32}
+  - {image: layer-7.png, layer: foreground, side: top, mode: center, width: 64, x: 0, y: -31}

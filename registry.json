@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T02:07:37Z",
+  "updated_at": "2026-12-24T22:35:37Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -648,6 +648,29 @@
       "sha256": "10e3e786012991c6f97c0177b9f36c9e42904b595f8a375675cf7144629dea3d",
       "size": 2022,
       "readme": "# 双拼颠倒纠错\n\n两只手交替打字时，常把相邻两个键的顺序按反，比如把声母和韵母按反，或者两个字交界处的两个键按反。这个插件会试着把相邻两个字母对调，能拼成词的就放进备选。选这个备选时，输入会自动改成正确的顺序，整句跟着更新。所有双拼方案都能用。\n\n- 一个字里面按反、两字词或三字词中间跨字按反，都能认出来。\n- 平时检查句子最后一个词块；按 `Tab` 或用鼠标点选某个词块时，检查选中的那个。\n- 装了「停顿后显示备选」时，要停下来一会儿或选中词块，才会显示这些备选。\n"
+    },
+    {
+      "id": "studio-e6eb962deb789891c356465be52ca182-static",
+      "type": "theme",
+      "name": "龙娘",
+      "version": "1.0.6",
+      "min_nova_version": "1.0.6.3",
+      "compat": {
+        "requires": [
+          "theme:skin-v1"
+        ],
+        "macos": "1.0.6.3-beta.6",
+        "windows": "1.0.6.3-beta.8"
+      },
+      "author": "Violet",
+      "license": "CC BY-NC-SA 4.0",
+      "description": "星语皮肤工坊 · 静态图片皮肤",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/studio-e6eb962deb789891c356465be52ca182-static.novaplugin",
+      "download_url": "",
+      "sha256": "bdd3d5d0536187344379a8cdbad8c96e0ad9f65dd8a6f1238730bb93046991f3",
+      "size": 536932,
+      "readme": "适用版本：macOS 从 1.0.6.3-beta.6 起，Windows 从 1.0.6.3-beta.8 起。\n\n![候选窗预览](preview.png)\n# 龙娘皮肤\n\n基于ZipZipPipe广为流传的龙娘形象制作，华丽优雅无额外负担，快来装扮你的输入法吧！\n\n`素材来源：B站 @ZipZipPipe，已取得授权，CC BY-NC-SA 4.0`\n\n显示图片框体和装饰需要静态图片组件，请在安装插件时同意安装额外内容。缺少组件时可使用基础配色。\n\n示例文字仅供预览，实际字体和排版由输入法决定。\n\n*皮肤不会自动生效。安装后，请务必在[设置]-[外观]-[预览主题]里应用皮肤。*\n\n# 想设计自己的自定义皮肤？\n\n欢迎下载[星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)，可以在这里自定义你自己的皮肤！工坊将在下一版本提供快速投稿*皮肤类*插件渠道，尽请期待~"
     },
     {
       "id": "symbols",
