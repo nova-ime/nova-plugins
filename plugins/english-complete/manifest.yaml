@@ -1,0 +1,14 @@
+id: english-complete
+type: hook
+name: 英文词头补全
+version: 1.0.0
+author: Nova
+license: CC-BY-SA-4.0
+min_nova: 1.0.6
+description: 打满 4 个字母的英文词头时，备选里给出最常用的完整单词
+hook_point: [filter]
+source: 词表由 wordfreq（CC-BY-SA 4.0）的词频生成
+files:
+  README.md: 2d1fc62ec83d9c4a61ff27ba50f27a72dc9c43bdfcf3ae3217ef49c0a5358075
+  hook.lua: a0212a1f7144c1fe7740d6e4df6355b6c3affe75c6f3067f23aa83222401b070
+  words.txt: 3fa541b3e962f25bc317704e538e236702ec0d3e13a101966ad32f8209ebc34b
