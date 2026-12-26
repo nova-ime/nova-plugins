@@ -1,13 +1,14 @@
 id: pairsym
 type: hook
 name: 成对符号 · Nova 树内备选
-version: 0.9.6.15
+version: 0.9.7.1.4
 author: nova-wanxiang-kit
 license: GPL-3.0-only
 min_nova: 1.0.6
 api_version: 2
+capabilities: [clear_composition]
 hook_point: [key, filter, commit, idle]
-description: 输入反斜杠和字母，为末尾词块或指定范围增加带成对符号的备选，例如 \k 加书名号、\w 加括号。测试版。
+description: 反斜杠 leader 成对符号树内备选（0.9.7.1.4 移植官方0.9.6.15维护修复：两层关闭或阻断态放行反斜线与映射字母/Space/Backspace、阻断态取消leader不吞字；保留0.9.7.1.3 方案C：非focused偷懒末块与严格focused+单一偷懒末块在已有包裹预览后按原生候选顺序追加包裹版本，动态编号、去重、遵守max_alts=9且不挤掉原生；focused非末块/显式/嵌套等其他边界保持0.9.7.1.2）；支持偷懒、显式范围与嵌套；1.0.6.3+ pending/covered_to 安全降级并回退旧版；数字选中本插件注入的符号备选时先上屏后清空，其余数字原生；裸反斜线直出默认关闭
 settings:
   writing_enabled: {type: bool, label: "启用写作符号层", default: true, hint: "中文与半角写作符号共用此层；默认开启"}
   markdown_enabled: {type: bool, label: "启用 Markdown 符号层", default: false, hint: "开启后提供粗体与删除线；可与写作层同时启用"}
@@ -16,7 +17,9 @@ settings:
   opt_h: {type: bool, label: "写作可选：『…』（h 键）", default: false}
   opt_ascii_double: {type: bool, label: "写作可选：ASCII 直双引号（分号键）", default: false}
   opt_ascii_single: {type: bool, label: "写作可选：ASCII 直单引号（物理引号键）", default: false}
+  commit_on_select: {type: bool, label: "数字选中符号备选时直接上屏", default: true, hint: "只拦截本插件刚注入且文本/from/to/input 完全匹配的整段符号备选；先上屏后清空，避免固定段与原学词误退回；其余数字原生；仅数字键，不覆盖鼠标点击"}
+  close_commit: {type: bool, label: "裸反斜线直接上屏闭合结果（实验）", default: false, hint: "仅当范围能完整闭合时在裸反斜线处直接上屏并清空；默认关闭，保持预览与数字选择"}
 files:
   LICENSE.txt: 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
-  README.md: 87ae23a34d56486cfb1ea66bc9247008cfb898ee72bcd3e8266ed9283798e3d5
-  hook.lua: d36c46c52091cb7003260a64ffe4f0b171d61d2edd77bc19e22a5a6830966828
+  README.md: b182ebeb0a2be86b8116344e4c21a04ba8fccc2fbc3757d8dda076b3d9a5798a
+  hook.lua: 80f1d55020228bdd18d3683f953fdf212700c64d916149cdd883e50d1c8dd8eb

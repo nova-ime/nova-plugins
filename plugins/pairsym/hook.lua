@@ -1,7 +1,12 @@
--- pairsym 0.9.6.15（测试版）：反斜杠 leader、偷懒/显式范围与嵌套树内备选；
+-- pairsym 0.9.7.1.4（隔离候选：0.9.7.1.3 方案C/focused末块变体/commit_on_select/close_commit/injection_scope + 官方 0.9.6.15 维护修复）：反斜杠 leader、偷懒/显式范围与嵌套树内备选；
+-- 新增 1.0.6.3+ layout.covered_to/pending 安全降级（旧版回退）、
+-- commit_on_select（仅本插件注入的整段符号备选，先 commit_text 后 clear_composition）、
+-- close_commit（默认关闭，显式裸 \ 有效闭合直出）。Option 与 / 完全交还原生通道。
 --
--- 边界：只挂 nova.tree.add_alts；不改 ctx.input，不拦截 Space/Enter，
--- 不主动 commit_text/clear_composition。Option 与 / 完全交还原生通道。
+-- 边界：默认不拦截 Space/Enter；不改 ctx.input；数字仅在选中本插件注入的
+-- 非纯汉字备选时显式提交，其余数字全部放还原生。学词字数==音节数约束下，
+-- 符号文本本就不会被 learn_words 记录；此路径避免 selected alt 走原生固定段
+-- 与 replaced 原学词误标退回。
 --
 -- `\X` 先尝试包裹当前末块，同时登记潜在显式起点；裸 `\` 由短暂 leader
 -- 立即预演裸闭合候选；下一映射键改为新命令，其他键确认闭合后交还原生路径。
@@ -41,6 +46,40 @@ local leader_pending = false
 local snapshot = { input = nil, info = nil, blocks = {} }
 local stale_focus_refresh_requested = false
 local stale_focus_refresh_input = nil
+-- 当前输入代次里本插件成功挂上的整段备选签名 "0:<to>:<text>"。
+local injected = { input = nil, set = {} }
+local injection_focus_mode = false
+local injection_focus_key = ""
+
+local function reset_injected()
+    injected = { input = nil, set = {}, scope = nil }
+end
+
+-- 当前插件范围/条目状态签名：input 未变但范围变化（如换符号、闭合、Esc）时，
+-- injected 必须失效，避免旧整段备选签名串用。仅影响本插件注入识别，不改宿主状态。
+local function injection_scope()
+    local parts = { leader_pending and "L" or "N", injection_focus_mode and ("F" .. injection_focus_key) or "U" }
+    for _, r in ipairs(ranges) do
+        parts[#parts + 1] = table.concat({
+            "r", tostring(r.id), tostring(r.start_code), tostring(r.end_code),
+            tostring(r.left or ""), tostring(r.right or ""),
+        }, ":")
+    end
+    for _, e in ipairs(entries) do
+        parts[#parts + 1] = table.concat({
+            "e", tostring(e.id), tostring(e.anchor), tostring(e.lazy_id or ""),
+            tostring(e.symbol and e.symbol.left or ""),
+            tostring(e.symbol and e.symbol.right or ""),
+        }, ":")
+    end
+    return table.concat(parts, "|")
+end
+
+local function sync_injected_scope(input, scope)
+    if injected.input ~= input or injected.scope ~= scope then
+        injected = { input = input, set = {}, scope = scope }
+    end
+end
 
 local function clone(value)
     if type(value) ~= "table" then return value end
@@ -64,6 +103,7 @@ local function clear_plugin_state()
     leader_pending = false
     stale_focus_refresh_requested = false
     stale_focus_refresh_input = nil
+    reset_injected()
 end
 
 local function reset_all()
@@ -133,16 +173,72 @@ local function has_stale_block_focus(info, blocks)
     return found
 end
 
+local function tree_covered_to(blocks)
+    local covered = 0
+    for _, block in ipairs(blocks or {}) do
+        local from, to = tonumber(block.from), tonumber(block.to)
+        if not from or not to or from ~= covered or to <= covered then break end
+        covered = to
+    end
+    return covered
+end
+
+-- 输入非空时，词块树必须从 0 连续覆盖到 #input；1.0.6.3+ 优先用
+-- layout.covered_to，旧宿主没有该字段时按同一语义从 blocks 计算。
+local function coverage_blocked(info, blocks)
+    local input = (type(info) == "table" and info.input) or ""
+    if input == "" then return false end
+    local covered
+    if type(info.covered_to) == "number" then
+        covered = info.covered_to
+    else
+        covered = tree_covered_to(blocks)
+    end
+    return covered < #input
+end
+
 local function blocked(info, blocks)
     if type(info) ~= "table" then return true end
     if info.is_table or info.focused then return true end
+    if info.pending == true then return true end
     local input = info.input or ""
     if input:gsub("V", ""):find("%u") then return true end
     if input:find("`", 1, true) then return true end
+    if coverage_blocked(info, blocks) then return true end
     for _, block in ipairs(blocks or {}) do
         if block.aux or block.typo or block.focused then return true end
     end
     return false
+end
+
+-- focused 严格放行条件（0.9.7.1.1）：仅在唯一 focused 块、完整连续树覆盖到
+-- #input、非 pending/table、无大写/反引号、无 aux/typo 时，允许 on_filter 把
+-- 整段备选重新挂到该 focused 块；快照新鲜度由本次 on_filter 的 input/blocks 保证。
+local function focus_ok(info, blocks)
+    if type(info) ~= "table" or type(blocks) ~= "table" then return false end
+    if info.focused ~= true or info.is_table or info.pending == true then return false end
+    local input = info.input or ""
+    if input == "" then return false end
+    if input:gsub("V", ""):find("%u") then return false end
+    if input:find("`", 1, true) then return false end
+    if coverage_blocked(info, blocks) then return false end
+    local focused = nil
+    for _, block in ipairs(blocks) do
+        if block.aux or block.typo then return false end
+        if block.focused then
+            if focused then return false end
+            focused = block
+        end
+    end
+    if not focused then return false end
+    if tree_covered_to(blocks) ~= #input then return false end
+    return true, focused
+end
+
+local function pending_or_uncovered(info, blocks)
+    if type(info) ~= "table" then return false end
+    if info.pending == true then return true end
+    return coverage_blocked(info, blocks)
 end
 
 local function enabled_symbol(code)
@@ -335,7 +431,9 @@ local function boundary_set(blocks, input_len)
     return out
 end
 
-local function build_candidate(blocks, input_len)
+-- optional last_text_override 仅替换末块正文（按块索引，不做字符串全局替换），
+-- 其余块、范围开闭位置与符号对完全沿用同一套坐标构建。
+local function build_candidate(blocks, input_len, last_text_override)
     if #blocks == 0 then return nil end
     local boundaries = boundary_set(blocks, input_len)
     if not boundaries then return nil end
@@ -392,11 +490,13 @@ local function build_candidate(blocks, input_len)
         for _, r in ipairs(opens[pos] or {}) do parts[#parts + 1] = r.left end
     end
     local plain = {}
-    for _, b in ipairs(blocks) do
+    for idx, b in ipairs(blocks) do
         local from = tonumber(b.from)
         emit(from)
-        parts[#parts + 1] = b.text or ""
-        plain[#plain + 1] = b.text or ""
+        local body = b.text or ""
+        if last_text_override ~= nil and idx == #blocks then body = last_text_override end
+        parts[#parts + 1] = body
+        plain[#plain + 1] = body
     end
     emit(input_len)
     local text = table.concat(parts)
@@ -404,13 +504,13 @@ local function build_candidate(blocks, input_len)
     return text
 end
 
-local function build_display_candidate(blocks, input_len)
-    if not leader_pending then return build_candidate(blocks, input_len) end
+local function build_display_candidate(blocks, input_len, last_text_override)
+    if not leader_pending then return build_candidate(blocks, input_len, last_text_override) end
     local saved_entries, saved_ranges, saved_history = entries, ranges, history
     entries, ranges, history = clone(entries), clone(ranges), clone(history)
     local ok, text = pcall(function()
         local changed = resolve_close(input_len)
-        return changed and build_candidate(blocks, input_len) or nil
+        return changed and build_candidate(blocks, input_len, last_text_override) or nil
     end)
     entries, ranges, history = saved_entries, saved_ranges, saved_history
     if not ok then return nil end
@@ -418,13 +518,121 @@ local function build_display_candidate(blocks, input_len)
 end
 
 local function add_whole_alt(ctx, block, text, input_len)
+    if type(block) ~= "table" or block.index == nil then return false end
     -- 宿主对空树/辅助码/满额/重复备选等普通拒绝路径返回 false 而非抛错，必须一并检查。
     local ok, accepted = pcall(function()
         return nova.tree.add_alts(ctx, block.index, {
             { text = text, from = 0, to = input_len },
         }, { max_alts = 9, open_overview = true })
     end)
-    return ok and accepted == true
+    if not (ok and accepted == true) then return false end
+    local input = (ctx and ctx.input) or ""
+    sync_injected_scope(input, injection_scope())
+    injected.set["0:" .. tostring(input_len) .. ":" .. text] = true
+    return true
+end
+
+-- 仅当目标块为末块、处于直接偷懒末块包裹（单一条目/单一范围且正好覆盖末块），
+-- 且没有 leader 预演/显式/嵌套等其它状态时，才允许追加原生候选的包裹版本。
+-- focused 路径还需调用方已通过严格 focus_ok，故 focused 非末块不会触发。
+local function lazy_tail_wrap(input_len, target, blocks)
+    if leader_pending then return nil end
+    if type(target) ~= "table" or target ~= blocks[#blocks] then return nil end
+    if #entries ~= 1 or #ranges ~= 1 then return nil end
+    local e = entries[1]
+    if not e.lazy_id then return nil end
+    local r = find_range(e.lazy_id)
+    if not r or r ~= ranges[1] then return nil end
+    local from, to = tonumber(target.from), tonumber(target.to)
+    if not from or not to or to ~= input_len then return nil end
+    if r.start_code ~= from or r.end_code ~= input_len or r.start_code >= r.end_code then return nil end
+    local unit = trailing_unit(blocks, input_len)
+    if not unit or unit.start_code ~= from or unit.end_code ~= input_len then return nil end
+    return r
+end
+
+-- 收集末块原生候选文本（按宿主当前顺序），跳过本插件已注入的整段备选；
+-- 只读宿主树中的 alt.text，不猜词、不查主解码、不改输入/LM。
+local function native_alt_texts(target, input_len)
+    local out = {}
+    if type(target) ~= "table" or type(target.alts) ~= "table" then return out end
+    for _, alt in ipairs(target.alts) do
+        if type(alt) == "table" and type(alt.text) == "string" and alt.text ~= "" then
+            local from_pos, to_pos = tonumber(alt.from), tonumber(alt.to)
+            local sig = "0:" .. tostring(input_len) .. ":" .. alt.text
+            local ours = injected.set[sig] and from_pos == 0 and to_pos == input_len
+            if not ours then out[#out + 1] = alt.text end
+        end
+    end
+    return out
+end
+
+-- 先 commit_text 上屏，成功后才 clear_composition；与官方 emoji-suggest 同序。
+-- commit_text 返回 false/抛错时不清 composition、不改插件状态，由调用方决定回退。
+local function commit_and_clear(ctx, text)
+    local ok, accepted = pcall(function() return nova.commit_text(text) end)
+    if not (ok and accepted == true) then return false end
+    pcall(function() return nova.clear_composition(ctx) end)
+    reset_all()
+    return true
+end
+
+local function find_choice(blocks, focus_idx, label)
+    if focus_idx then
+        local b = blocks[focus_idx]
+        return b, b and b.alts and b.alts[label] or nil
+    end
+    local count = 0
+    for _, b in ipairs(blocks) do
+        if b.overview and b.alts then
+            if label <= count + #b.alts then
+                return b, b.alts[label - count]
+            end
+            count = count + #b.alts
+        end
+    end
+    return nil, nil
+end
+
+-- commit_on_select：只拦截本次输入里由本插件成功注入、且文本/from/to/input 完全匹配的
+-- 整段备选；其余数字一律返回 nil 交还原生。commit_text 失败时不清 composition、放行数字。
+-- 0.9.7.1.3：仅严格 focused + 单一偷懒末块（与 on_filter 追加变体同一作用域）允许拦截 focused 注入项。
+local function try_commit_selected_alt(ctx, code)
+    if nova.get_setting("commit_on_select", true) ~= true then return nil end
+    if code < 0x31 or code > 0x39 then return nil end
+    local input = (ctx and ctx.input) or ""
+    if input == "" or injected.input ~= input or next(injected.set) == nil then return nil end
+    if injected.scope ~= nil and injected.scope ~= injection_scope() then return nil end
+    local info = safe_layout(ctx)
+    local blocks = safe_blocks(ctx)
+    if type(info) ~= "table" or info.is_table then return nil end
+    local focus_idx = nil
+    for i, b in ipairs(blocks) do
+        if b.focused then focus_idx = i break end
+    end
+    if info.focused or focus_idx then
+        -- 0.9.7.1.3 仅放行严格 focused + 单一偷懒末块：focus_ok 且 focused 块即末块、
+        -- 单一条目/单一偷懒范围恰好覆盖该末块；其余 focused 数字照旧交原生。
+        local ok_focus, focused_block = focus_ok(info, blocks)
+        if not ok_focus or lazy_tail_wrap(#input, focused_block, blocks) == nil then return nil end
+        focus_idx = nil
+        for i, b in ipairs(blocks) do
+            if b == focused_block then focus_idx = i break end
+        end
+        if not focus_idx then return nil end
+    else
+        if blocked(info, blocks) then return nil end
+    end
+    local label = code - 0x30
+    local chosen, alt = find_choice(blocks, focus_idx, label)
+    if not (chosen and type(alt) == "table" and type(alt.text) == "string"
+        and alt.text ~= "" and not alt.code) then return nil end
+    local from_pos, to_pos = tonumber(alt.from), tonumber(alt.to)
+    if not from_pos or not to_pos or from_pos ~= 0 or to_pos ~= #input or to_pos <= from_pos then return nil end
+    local sig = tostring(from_pos) .. ":" .. tostring(to_pos) .. ":" .. alt.text
+    if not injected.set[sig] then return nil end
+    if commit_and_clear(ctx, alt.text) then return true end
+    return nil
 end
 
 local function refresh_now(ctx)
@@ -438,6 +646,33 @@ end
 
 local function fresh_snapshot(input)
     return snapshot.input == input and not blocked(snapshot.info, snapshot.blocks)
+end
+
+-- close_commit 只在状态副本上推演：必须确实发生闭合、且推演后不再有未闭合条目，
+-- 才生成可直接上屏的完整文本。失败时不改真实 entries/ranges。
+local function resolved_close_text(input_len)
+    if type(snapshot.blocks) ~= "table" or #snapshot.blocks == 0 then return nil end
+    local saved_entries, saved_ranges, saved_history = entries, ranges, history
+    entries, ranges, history = clone(entries), clone(ranges), clone(history)
+    local ok, text = pcall(function()
+        local changed = resolve_close(input_len)
+        if not changed or #entries > 0 then return nil end
+        return build_candidate(snapshot.blocks, input_len)
+    end)
+    entries, ranges, history = saved_entries, saved_ranges, saved_history
+    if not ok then return nil end
+    return text
+end
+
+local function try_close_commit(ctx)
+    if nova.get_setting("close_commit", false) ~= true then return false end
+    local input = (ctx and ctx.input) or ""
+    if input == "" or #entries == 0 then return false end
+    if not fresh_snapshot(input) then return false end
+    local text = resolved_close_text(#input)
+    if not text then return false end
+    if not commit_and_clear(ctx, text) then return false end
+    return true
 end
 
 local function preview_close(ctx)
@@ -500,7 +735,14 @@ return {
         end
         stale_focus_refresh_requested = false
         stale_focus_refresh_input = nil
-        if blocked(info, blocks) then return cands end
+        -- 唯一新增放行：严格 focus_ok 时跳过 focused 阻断，整段备选挂到 focused 块；
+        -- 其他 blocked 条件仍照旧 return，无焦点路径仍使用末块。
+        local focus_target = nil
+        do
+            local ok, focused_block = focus_ok(info, blocks)
+            if ok then focus_target = focused_block end
+        end
+        if not focus_target and blocked(info, blocks) then return cands end
 
         -- 若按键发生时没有鲜活树，只在同次 filter 且尚未追加文本时补登记 lazy。
         for _, e in ipairs(entries) do
@@ -508,8 +750,35 @@ return {
         end
 
         local text = build_display_candidate(blocks, #input)
-        local target = blocks[#blocks]
-        if text and target then add_whole_alt(ctx, target, text, #input) end
+        local target = focus_target or blocks[#blocks]
+        if text and target then
+            injection_focus_mode = focus_target ~= nil
+            injection_focus_key = focus_target and tostring(focus_target.index or focus_target.from or "") or ""
+            local scope = injection_scope()
+            sync_injected_scope(input, scope)
+            local existing = {}
+            if type(target.alts) == "table" then
+                for _, alt in ipairs(target.alts) do
+                    if type(alt) == "table" and type(alt.text) == "string" then
+                        existing[alt.text] = true
+                    end
+                end
+            end
+            local natives = nil
+            local lazy_range = lazy_tail_wrap(#input, target, blocks)
+            if lazy_range then natives = native_alt_texts(target, #input) end
+            if not existing[text] then add_whole_alt(ctx, target, text, #input) end
+            existing[text] = true
+            if natives then
+                for _, native_text in ipairs(natives) do
+                    local variant = build_display_candidate(blocks, #input, native_text)
+                    if variant and variant ~= "" and not existing[variant] then
+                        existing[variant] = true
+                        add_whole_alt(ctx, target, variant, #input)
+                    end
+                end
+            end
+        end
         return cands
     end,
 
@@ -533,11 +802,13 @@ return {
 
         local code = key.keycode
         local input = (ctx and ctx.input) or ""
+        -- 官方 0.9.6.15 维护修复（nova-plugins commit c8b5dcd）：写作与 Markdown 两层均关闭时反斜线放行原生。
         if code == KEY_BACKSLASH and not nova.get_setting("writing_enabled", true)
             and not nova.get_setting("markdown_enabled", false) then return nil end
         local symbol = leader_pending and enabled_symbol(code)
 
-        -- 市场维护版：未触发引导时不拦截映射字母。阻断态下也放行空格和退格。
+        -- 官方 0.9.6.15 维护修复：仅在反斜线、leader 待定或有历史可撤销的 Backspace 时检查阻断；
+        -- 阻断态取消 leader（如有）并 return nil 放行原生，普通映射字母不被吞、Space/Backspace 交原生。
         if code == KEY_BACKSLASH or leader_pending or (code == KEY_BACKSPACE and #history > 0) then
             if blocked(safe_layout(ctx), safe_blocks(ctx)) then
                 leader_pending = false
@@ -556,6 +827,8 @@ return {
             return nil
         end
 
+        if try_commit_selected_alt(ctx, code) then return true end
+
         if leader_pending then
             if code == KEY_BACKSPACE then
                 -- 只取消本次引导，并重建树以移除预演候选。
@@ -564,7 +837,9 @@ return {
                 return true
             end
             if code == KEY_BACKSLASH then
-                -- 连续裸反斜杠：前一个确认闭合，当前一个继续等待。
+                -- 连续裸反斜杠：可选 close_commit 先尝试完整闭合直出；
+                -- 默认关闭时，前一个确认闭合，当前一个继续等待。
+                if try_close_commit(ctx) then return true end
                 finish_leader_as_close(ctx)
                 begin_leader(ctx)
                 return true
@@ -582,6 +857,7 @@ return {
         end
 
         if code == KEY_BACKSLASH then
+            if try_close_commit(ctx) then return true end
             begin_leader(ctx)
             return true
         end
