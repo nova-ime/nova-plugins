@@ -113,6 +113,7 @@ manifest 只支持 YAML 的一个子集（Python、Swift、C++、Lua 各有一�
 | `{{date_cn}}` | `2026年12月9日` |
 | `{{time}}` | `14:05` |
 | `{{time_sec}}` | `14:05:09` |
+| `{{time_compact}}` | `140509`（1.0.6.3-beta.14 之后的版本才有，旧版会原样显示占位符） |
 | `{{weekday}}` | `星期三` |
 | `{{year}}` / `{{month}}` / `{{day}}` | `2026` / `12` / `09` |
 | `{{timestamp}}` | Unix 秒数 |
