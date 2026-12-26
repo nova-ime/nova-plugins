@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T09:21:51Z",
+  "updated_at": "2026-12-26T12:02:17Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -671,6 +671,29 @@
       "sha256": "10e3e786012991c6f97c0177b9f36c9e42904b595f8a375675cf7144629dea3d",
       "size": 2022,
       "readme": "# 双拼颠倒纠错\n\n两只手交替打字时，常把相邻两个键的顺序按反，比如把声母和韵母按反，或者两个字交界处的两个键按反。这个插件会试着把相邻两个字母对调，能拼成词的就放进备选。选这个备选时，输入会自动改成正确的顺序，整句跟着更新。所有双拼方案都能用。\n\n- 一个字里面按反、两字词或三字词中间跨字按反，都能认出来。\n- 平时检查句子最后一个词块；按 `Tab` 或用鼠标点选某个词块时，检查选中的那个。\n- 装了「停顿后显示备选」时，要停下来一会儿或选中词块，才会显示这些备选。\n"
+    },
+    {
+      "id": "studio-bcf23839f67f53395b076f32b7217797-static",
+      "type": "theme",
+      "name": "大肥鱼 · 深海晚安",
+      "version": "1.0.0",
+      "min_nova_version": "1.0.6.3",
+      "compat": {
+        "requires": [
+          "theme:skin-v1"
+        ],
+        "macos": "1.0.6.3-beta.6",
+        "windows": "1.0.6.3-beta.8"
+      },
+      "author": "Violet",
+      "license": "CC BY-NC-SA 4.0",
+      "description": "月牙别在深蓝书角，大肥鱼抱着小鲸鱼，伴着海浪入睡。",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/studio-bcf23839f67f53395b076f32b7217797-static.novaplugin",
+      "download_url": "",
+      "sha256": "daec4f585ff2232d792181a20555ed7594ce672f9252339f56745f1e452e6546",
+      "size": 286772,
+      "readme": "适用版本：macOS 从 1.0.6.3-beta.6 起，Windows 从 1.0.6.3-beta.8 起。\n\n![候选窗预览](preview.png)\n\n# 大肥鱼 · 深海晚安\n\n月牙别在深蓝书角，大肥鱼抱着小鲸鱼，伴着海浪入睡。\n\n皮肤设计与编排由 Violet 完成。角色原画来自 B 站 @ZipZipPipe，已获授权。人物姿势、框体和装饰依照原画设定使用 OpenAI ImageGen 绘制。\n\n本作品采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可。请保留署名，限非商业使用，改编发布时注明改动并沿用相同许可。\n\n## 使用\n\n在支持静态图片皮肤的 Nova Windows 版中双击导入，按提示安装静态皮肤组件，再到「设置 → 外观」选择并应用本主题。没有图片组件时可使用基础配色。预览文字仅作示例，字体由本机提供。\n\n## 改搭配\n\n用[星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)实验版打开本插件，另存为独立副本即可调整配色、框体和装饰。人物、挂件与边饰均为独立静态图层。"
     },
     {
       "id": "studio-e6eb962deb789891c356465be52ca182-static",
