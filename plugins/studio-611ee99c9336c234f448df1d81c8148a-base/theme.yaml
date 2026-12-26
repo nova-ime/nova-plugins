@@ -1,0 +1,46 @@
+version: 1
+name: "向日葵 · 晴午"
+author: "Violet"
+appearance: light
+font:
+  face: "Microsoft YaHei UI"
+  mono: "Consolas"
+  size: 15
+  latin: "Segoe UI"
+  preedit_size: 13
+layout:
+  edge: 10
+  column_gap: 12
+  row_height: 1.55
+  chip_height: 1.65
+  backdrop: panel
+  preedit_position: auto
+  preedit_gap: 7
+style:
+  chip_padding: 9
+  chip_radius: 7
+  card_radius: 13
+  connector: dot
+  branch: rounded
+  divider: none
+  syllable_separator: space
+  selected_char: invert
+  preview_alt: dashed
+colors:
+  alt_fill: "#F8EFD6"
+  alt_hover: "#FFDA72"
+  blue: "#FFE495"
+  branch: "#B89656"
+  card: "#FFF9E9"
+  chip_text: "#432D16"
+  connector: "#C5821D"
+  dim: "#78542D"
+  divider: "#EACD8F"
+  focus: "#F6BB18"
+  focus_text: "#38240F"
+  green: "#CADA91"
+  orange: "#F7B681"
+  preedit: "#50631C"
+  purple: "#C3D6CE"
+  share: "#DC9335"
+  text: "#49301C"
