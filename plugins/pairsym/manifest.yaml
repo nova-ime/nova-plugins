@@ -1,13 +1,14 @@
 id: pairsym
 type: hook
 name: 成对符号 · Nova 树内备选
-version: 0.9.6.15
+version: 0.9.7.1.5
 author: nova-wanxiang-kit
 license: GPL-3.0-only
 min_nova: 1.0.6
 api_version: 2
+capabilities: [clear_composition]
 hook_point: [key, filter, commit, idle]
-description: 输入反斜杠和字母，为末尾词块或指定范围增加带成对符号的备选，例如 \k 加书名号、\w 加括号。测试版。
+description: 输入 \k 加书名号、\w 加中文括号，用数字键或点击选择带符号的整段备选。支持末词的其他写法、指定范围和嵌套。测试版。
 settings:
   writing_enabled: {type: bool, label: "启用写作符号层", default: true, hint: "中文与半角写作符号共用此层；默认开启"}
   markdown_enabled: {type: bool, label: "启用 Markdown 符号层", default: false, hint: "开启后提供粗体与删除线；可与写作层同时启用"}
@@ -16,7 +17,8 @@ settings:
   opt_h: {type: bool, label: "写作可选：『…』（h 键）", default: false}
   opt_ascii_double: {type: bool, label: "写作可选：ASCII 直双引号（分号键）", default: false}
   opt_ascii_single: {type: bool, label: "写作可选：ASCII 直单引号（物理引号键）", default: false}
+  close_commit: {type: bool, label: "连按两次反斜杠确认上屏（实验）", default: false, hint: "第一次预览，可继续输入符号命令。第二次确认，全部范围闭合才上屏。关闭时只预览。"}
 files:
   LICENSE.txt: 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
-  README.md: 87ae23a34d56486cfb1ea66bc9247008cfb898ee72bcd3e8266ed9283798e3d5
-  hook.lua: d36c46c52091cb7003260a64ffe4f0b171d61d2edd77bc19e22a5a6830966828
+  README.md: 67352f873469d7be79f96842877b349880f1c76c6d0c7740f85631fbc8c0d6ca
+  hook.lua: eac7f01cc3af3957c22b01840b6b2b19c8990fb7e4dcc7b49b4c4fc3e6e0519a

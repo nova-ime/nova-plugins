@@ -27,6 +27,14 @@ jobs:
         run: |
           python3 scripts/build_registry.py --check
 
+      - name: Check pairsym key handling and candidate ranges
+        run: |
+          if ! command -v lua5.4 >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y lua5.4
+          fi
+          lua5.4 tests/pairsym.lua
+
       - name: Check plugin compatibility and version changes
         env:
           NOVA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
