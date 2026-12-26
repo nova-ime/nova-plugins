@@ -59,7 +59,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `sp-typo-adjacent` | 双拼误触纠错 | 按到旁边的键时，在备选里给出改正后的词 |
 | | `sp-typo-swap` | 双拼颠倒纠错 | 一个音节的两个键按反时，在备选里给出改正后的词 |
 | | `last-word-alts` | 最后一个词常显备选 | 最后一个词的同音备选一直显示，直接按数字键选 |
-| | `pairsym` | 成对符号（测试版） | 输入 `\k` 加书名号、`\w` 加括号，选中备选才生效。感谢 [Hypnogamma](https://github.com/Hypnogamma/pairsym) 投稿 |
+| | `pairsym` | 成对符号（测试版） | 输入 `\k` 加书名号、`\w` 加括号，默认选中备选才生效。可开启连按两次反斜杠确认上屏。感谢 [Hypnogamma](https://github.com/Hypnogamma/pairsym) 投稿 |
 | | `idle-reveal` | 停顿后显示备选 | 简拼、纠错、英文缩写这些备选停顿一会儿再显示，可以调秒数 |
 | **趣味与场景** | `game-banter` | 游戏快捷对线 | 按快捷键（默认 `F8`）一键发出对线话术或团战信号，不带脏字 |
 | **实用工具** | `rmb-uppercase` | 人民币大写 | `R` 加金额（如 `R123.45`）出人民币大写，也可以选中文数字写法 |
