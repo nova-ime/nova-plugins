@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T09:21:51Z",
+  "updated_at": "2026-12-26T12:02:18Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -671,6 +671,22 @@
       "sha256": "10e3e786012991c6f97c0177b9f36c9e42904b595f8a375675cf7144629dea3d",
       "size": 2022,
       "readme": "# 双拼颠倒纠错\n\n两只手交替打字时，常把相邻两个键的顺序按反，比如把声母和韵母按反，或者两个字交界处的两个键按反。这个插件会试着把相邻两个字母对调，能拼成词的就放进备选。选这个备选时，输入会自动改成正确的顺序，整句跟着更新。所有双拼方案都能用。\n\n- 一个字里面按反、两字词或三字词中间跨字按反，都能认出来。\n- 平时检查句子最后一个词块；按 `Tab` 或用鼠标点选某个词块时，检查选中的那个。\n- 装了「停顿后显示备选」时，要停下来一会儿或选中词块，才会显示这些备选。\n"
+    },
+    {
+      "id": "studio-611ee99c9336c234f448df1d81c8148a-base",
+      "type": "theme",
+      "name": "向日葵 · 晴午",
+      "version": "1.0.1",
+      "min_nova_version": "1.0.6.3",
+      "author": "Violet",
+      "license": "NOASSERTION",
+      "description": "暖白底、葵花黄焦点与橄榄绿拼音的浅色主题，无需图片组件。",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/studio-611ee99c9336c234f448df1d81c8148a-base.novaplugin",
+      "download_url": "",
+      "sha256": "6dd5aa16cffe832b2c6b5568efec290cdbfed0cebeca174d90db437ebf95a0aa",
+      "size": 14042,
+      "readme": "# 向日葵 · 晴午\n\n奶油白打底，焦点词用葵花黄，普通词块用淡麦黄。橄榄绿标出拼音，深棕用于正文。校正、待确认和手选词分别使用灰青、杏橙和嫩叶绿。\n\nNova 浅色基础主题，无需静态图片组件。可直接在星语皮肤工坊中打开并编辑。\n\n![候选窗预览](preview.png)\n"
     },
     {
       "id": "studio-e6eb962deb789891c356465be52ca182-static",
