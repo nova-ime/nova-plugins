@@ -1,13 +1,13 @@
 id: datetime
 type: punct
 name: 日期时间
-version: 1.0.0
+version: 1.3.2
 author: Nova
 license: MIT
 min_nova: 1.0.6
-description: 打 orq 出今天日期、osj 出现在时间、oxq 出星期，多种格式可选
+description: 打 orq 出今天日期、osj 出现在时间、oxq 出星期、ott 出 Unix 时间戳；配套 datetime-compact 插件同时启用时按万象 ott 出 Unix秒/Unix毫秒/RFC3339本地偏移/YYYYMMDDHHMMSS 4 候选
 settings:
   lead: {type: select, label: "前导键", options: "o:o 键（如 orq）|slash:/ 键（如 /rq，/ 不再直接出顿号）", default: "o", hint: "选 / 时，/ 后面接不上任何分类就先上屏顿号，再照常打字"}
 files:
-  README.md: 1d940bb20bb107b001300e6429efca4033b79580bc195b9eed9c157054e26792
-  symbols.yaml: a113c876de9c157a8d4c7e6e75423ae4931635642cc3688d1a13a9fca1202dc9
+  README.md: 6d333af94eb3c750689928be102e7796ec071ed618a9569ad65abb135b9eb51e
+  symbols.yaml: 89aa9f9898966ff9bf6aa49c5a46e1e69ffd94ec0be6760441a90f2d9e9045d1

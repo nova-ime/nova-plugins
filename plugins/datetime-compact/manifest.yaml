@@ -1,0 +1,14 @@
+id: datetime-compact
+type: hook
+name: 日期时间紧凑格式
+description: 配套日期时间 >=1.2.0（当前 1.3.2），在 ott 或 /tt 按万象 ott 给出 Unix秒、Unix毫秒、RFC3339本地偏移、YYYYMMDDHHMMSS 四候选
+version: 1.1.2
+author: nova-wanxiang-kit
+license: MIT
+min_nova: 1.0.6
+api_version: 2
+hook_point: [filter]
+files:
+  LICENSE.txt: 3e962ea46aae38ed7bf6bb163d4b04e5141b4cbc1889b9b8f03f65f727840228
+  README.md: 3d145b89e9ec04ab33e4550ca46e708d0ed5e61c6e7338ecf62a72cc5f1d3a08
+  hook.lua: 43415864f5fcf9a9672cf47bf24cfeecb9f91a69ca8a2206a21f281933238f01
