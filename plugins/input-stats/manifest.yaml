@@ -1,0 +1,22 @@
+id: input-stats
+type: hook
+name: 输入统计
+version: 1.9.0
+author: sinper
+license: MIT
+homepage: https://github.com/sinper-zyj/nova-input-stats
+min_nova: 1.0.6.3
+description: 本地统计上屏字数、常用字、常错字、打字速度、当前方案与方案统计、日报周报；打 UU 查看
+priority: -1000
+hook_point: [key, filter, translate, commit]
+capabilities: [clear_composition]
+settings:
+  trigger: {type: select, label: "统计触发码", options: "UU:UU（默认，推荐，两个大写 U）|Tj:Tj（旧版）", default: "UU", hint: "必须先打大写字母开头，否则会被双拼纠错；在中文输入状态下打这个码显示统计"}
+  export_format: {type: select, label: "导出格式（按 v 时）", options: "tree:完整统计报告（默认，推荐）|markdown:Markdown 表格|report:纯文本报告|csv:CSV 表格", default: "tree", hint: "完整统计报告含词、字、用时、均速、峰速、码长、键准、词长分布、码长分布、常用字、常错字、输入方案；视图里按 d 复制日报、w 复制周报"}
+  report_scope: {type: select, label: "v 的报告范围（完整报告格式时）", options: "total:累计报告（默认）|today:今日日报|week:本周周报", default: "total", hint: "只影响 tree 格式按 v 的报告；视图里按 d 可直接复制今日日报，按 w 复制本周周报"}
+  top_n: {type: slider, label: "常用字 / 常错字显示个数", min: 3, max: 10, default: 8, step: 1, hint: "只影响统计视图里显示多少个，统计本身会一直累计"}
+  track_common: {type: bool, label: "统计常用字", default: true}
+  track_wrong: {type: bool, label: "统计经常被改掉的字", default: true, hint: "选择候选后与原首选字不同时，记下被改掉的原首选字"}
+files:
+  README.md: 5514e66347ffa100ef33e8df68a4c65284a0d565c3346d9e43661094d4b9b7a4
+  hook.lua: e0f2f3153dd2ddcb37855140f5fc63b2db15c8f42f28decc41a3e67904d1e607
