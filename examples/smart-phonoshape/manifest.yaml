@@ -1,0 +1,11 @@
+id: smart-phonoshape
+type: phonoshape
+name: 智能音形
+description: 双拼后直接打小写辅助码，按 / 明确筛字，空格上屏
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.6.3
+files:
+  README.md: edb59b4294c5bc17dc92505c822bdb86ec8bc6bc1cad8e16cc4ebe3690b3ec25
+  phonoshape.tsv: 28bd883bf296fb9ca6813e12bad6da6628a5f223d1bd8ac117f99a5fded0eeb4

@@ -21,6 +21,19 @@ def registry(ref=None):
 
 
 class Compatibility(unittest.TestCase):
+    def test_offline_phonoshape(self):
+        folder = ROOT / "examples/smart-phonoshape"
+        files, manifest, errors = np.read_folder(folder)
+        self.assertFalse(errors)
+        meta, errors, warnings = np.check(files, manifest, folder_name=folder.name)
+        self.assertFalse(errors + warnings)
+        self.assertNotIn(meta["id"], registry())
+        with self.assertRaisesRegex(ValueError, "不可上架"):
+            contract(meta)
+        for extra in ({"hook.lua": b"return {}"}, {"phonoshape.tsv": b"custom"}):
+            _, errors, _ = np.check({**files, **extra}, manifest)
+            self.assertIn("智能音形声明不符合 V1 规范", errors)
+
     def test_capability_coverage(self):
         for feature in np.ALLOWED_CAPABILITIES:
             if feature in ("candidate_annotation", "navigation", "capture_keys"):
