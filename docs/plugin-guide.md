@@ -1034,7 +1034,16 @@ Nova 的插件市场直接读取本仓库的 `registry.json`，下载 `dist/<id>
 
 额外要求：包里必须有 `README.md`，`description` 不能为空；更新已上架插件时 `version` 必须更高。
 
-也可以自己提 PR：
+### 投稿与维护权限
+
+- 首次投稿通过后，机器人在同一个 PR 中把 Issue 原作者的 [GitHub 数字 ID](https://docs.github.com/en/rest/users/users#get-a-user-using-their-id) 加入 [maintainers.json](../maintainers.json)。合并后才生效。审核时请核对账号、插件来源、许可证和文件差异，特别是 `hook.lua`、权限和回调变化。
+- 更新普通插件或外部模型时，必须由登记账号开 Issue。编辑、重开、补标签仍按原作者核验，不按触发人、用户名或 manifest 的 `author` 判断。校验失败不会创建或更新 PR。
+- 一个插件可有多个维护者，例如 `"example": [123, 456]`。空数组 `[]` 表示官方维护，仅接受手工 PR。已上架却缺少登记的 ID 也不接受自动更新。共同维护、转让、撤销或补登记，请附原投稿和双方确认记录，另开只修改登记表的 PR，由市场维护者核实。不要修改插件包或市场索引来授权。
+- 本地可运行 `python3 scripts/ingest_submission.py URL --report report.md --dry-run` 检查包格式，不验证身份。加 `--issue-author-id 123` 可模拟权限检查；正式收录必填，工作流只从 GitHub 事件取值。本地传参不能证明账号归属。
+
+### 手工提交 PR
+
+任何人都可以贡献修复，不需要登记身份。手工上架新插件时，请在 `maintainers.json` 加入对应 ID 和经确认的数字账号数组；由官方接管则填 `[]`。提交前运行 `python3 scripts/test_submission_ownership.py` 检查登记表。
 
 **方式一：源码放进 `plugins/<id>/`（数据插件和 hook 插件）**
 

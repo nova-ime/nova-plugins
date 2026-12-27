@@ -28,6 +28,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       ISSUE: ${{ github.event.issue.number }}
       ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+      ISSUE_AUTHOR_ID: ${{ github.event.issue.user.id }}
       ISSUE_BODY: ${{ github.event.issue.body }}
     steps:
       - uses: actions/checkout@v4
@@ -56,12 +57,15 @@ jobs:
           URL: ${{ steps.form.outputs.url }}
         run: |
           set +e
-          python3 scripts/ingest_submission.py "$URL" --report "$RUNNER_TEMP/report.md" --meta "$RUNNER_TEMP/meta.json"
+          python3 scripts/ingest_submission.py --issue-author-id="$ISSUE_AUTHOR_ID" \
+            --report "$RUNNER_TEMP/report.md" --meta "$RUNNER_TEMP/meta.json" -- "$URL" > /dev/null
           code=$?
           if [ $code -eq 0 ]; then
             python3 scripts/build_registry.py --check > "$RUNNER_TEMP/check.log" 2>&1 || code=1
             if [ $code -ne 0 ]; then
-              { echo; echo '**整库复核失败：**'; echo '```'; grep -E '^(✗|    错误|  - )' "$RUNNER_TEMP/check.log" | tail -40; echo '```'; } >> "$RUNNER_TEMP/report.md"
+              echo '整库复核失败，请联系市场维护者。' >> "$RUNNER_TEMP/report.md"
+              PYTHONPATH=scripts python3 -c 'import sys; from submission_report import build_errors; print("\n".join(build_errors(sys.stdin)))' \
+                < "$RUNNER_TEMP/check.log" >> "$RUNNER_TEMP/report.md"
             fi
           fi
           echo "ok=$([ $code -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
@@ -74,7 +78,7 @@ jobs:
             echo
             cat "$RUNNER_TEMP/report.md" 2>/dev/null || echo "没能读到插件包下载地址，请确认表单里填的是以 https:// 开头的地址。"
             echo
-            echo "修好后编辑本 Issue（更新下载地址），会自动重新校验。格式说明见[插件开发指南](https://github.com/nova-ime/nova-plugins/blob/main/docs/plugin-guide.md)。"
+            echo "如果是包格式问题，修好后编辑本 Issue（更新下载地址）会自动重新校验。格式说明见[插件开发指南](https://github.com/nova-ime/nova-plugins/blob/main/docs/plugin-guide.md)。"
           } > "$RUNNER_TEMP/comment.md"
           gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
           gh issue edit "$ISSUE" --add-label "needs-fix" || true
@@ -83,25 +87,28 @@ jobs:
         if: steps.ingest.outputs.ok == 'true'
         run: |
           pid=$(python3 -c "import json,os;print(json.load(open(os.environ['RUNNER_TEMP']+'/meta.json'))['id'])")
-          ver=$(python3 -c "import json,os;print(json.load(open(os.environ['RUNNER_TEMP']+'/meta.json'))['version'])")
+          ver=$(python3 -c "import json,os,re;print(re.sub(r'[^A-Za-z0-9._+-]', '_', json.load(open(os.environ['RUNNER_TEMP']+'/meta.json'))['version'][:64]))")
           branch="submission/issue-$ISSUE"
           git config user.name "nova-plugins-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add -A plugins dist registry.json external.json 2>/dev/null || git add -A plugins dist registry.json
-          git commit -m "feat(market): 收录 $pid $ver（#$ISSUE，投稿人 @$ISSUE_AUTHOR）"
-          git push --force origin "$branch"
+          git add -A -- plugins dist registry.json external.json maintainers.json
           {
-            echo "由 #$ISSUE 自动收录，投稿人 @$ISSUE_AUTHOR。"
+            echo "### 投稿身份"
             echo
+            echo "- Issue：#$ISSUE，投稿人 @$ISSUE_AUTHOR"
             cat "$RUNNER_TEMP/report.md"
+            echo
+            python3 scripts/submission_report.py "$pid"
             echo
             echo "合并前请人工确认：内容与说明相符、许可证合适、hook 插件逻辑无恶意；模型插件的下载地址应长期有效。"
             echo
             echo "Closes #$ISSUE"
           } > "$RUNNER_TEMP/pr.md"
-          if gh pr view "$branch" --json number >/dev/null 2>&1; then
-            gh pr edit "$branch" --body-file "$RUNNER_TEMP/pr.md"
+          git commit -m "feat(market): 收录 $pid $ver（#$ISSUE，投稿人 @$ISSUE_AUTHOR）"
+          git push --force origin "$branch"
+          if gh pr view "$branch" --json state -q .state | grep -qx OPEN; then
+            gh pr edit "$branch" --title "收录插件 $pid $ver" --body-file "$RUNNER_TEMP/pr.md"
           else
             gh pr create --base main --head "$branch" --title "收录插件 $pid $ver" --body-file "$RUNNER_TEMP/pr.md"
           fi

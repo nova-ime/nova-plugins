@@ -13,6 +13,10 @@ body:
         - 通过：自动开一个 PR，维护者审核合并后插件就出现在插件中心里。
 
         包里必须有 `README.md`，`manifest.yaml` 的 `description` 不能为空。更新已上架的插件时，`version` 要比现在的高。
+
+        新插件合并后，本 Issue 原作者的 GitHub 数字 ID 会公开登记为维护者。更新时，请用已登记的账号开 Issue。改用户名不影响权限，修改包里的署名不能取得权限。
+
+        未登记的贡献者仍可直接提手工 PR。需要共同维护或转让权限，请联系市场维护者，单独提交登记表变更。
   - type: input
     id: url
     attributes:

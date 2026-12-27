@@ -2,12 +2,13 @@
 """把一份插件投稿收进本仓库（GitHub Action「收录插件投稿」调用，也可以本地跑）。
 
 用法：
-  python3 scripts/ingest_submission.py <包的 https 下载地址> --report report.md [--dry-run]
+  python3 scripts/ingest_submission.py <包的 https 下载地址> --report report.md --issue-author-id 123
+  本地只检查包格式可用 --dry-run 代替 --issue-author-id。
 
 做的事：
   1. 下载 .novaplugin（或 zip），边下边限大小（4 GiB），只接受 https。
   2. 用 scripts/novaplugin.py 的同一套规则校验（与 macOS / Windows 校验器一致）。
-  3. 校验通过后：
+  3. 核对 Issue 原作者的数字 ID。校验通过后，新插件在同一 PR 登记维护者：
      - 非模型插件：文件写进 plugins/<id>/，由 build_registry.py 重新打包 dist/<id>.novaplugin、刷新 registry.json；
      - 模型插件：不把模型放进本仓库，在 external.json 登记下载地址、SHA-256 和大小。
   4. 把结果写成 Markdown 报告（给 Issue 回复和 PR 描述用）。
@@ -17,6 +18,7 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -28,9 +30,67 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import novaplugin  # noqa: E402
 import build_registry  # noqa: E402
+from submission_report import build_errors, diagnostics, inline  # noqa: E402
 
 MAX_DOWNLOAD = build_registry.MAX_MODEL_BYTES
 QUANPIN = ROOT / "scripts" / "nova_quanpin.txt"
+MAINTAINERS = "maintainers.json"
+
+
+def valid_user_id(uid):
+    return type(uid) is int and 0 < uid < 2**63
+
+
+def load_maintainers(root: Path) -> dict:
+    def unique_keys(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("插件 ID 重复")
+        return obj
+
+    path = root / MAINTAINERS
+    if path.is_symlink():
+        raise ValueError("登记表不能是符号链接")
+    owners = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if not isinstance(owners, dict):
+        raise ValueError("顶层必须是对象")
+    for pid, ids in owners.items():
+        if not novaplugin.ID_RE.fullmatch(pid) or pid in novaplugin.RESERVED_IDS:
+            raise ValueError(f"插件 ID 不合法：{pid}")
+        if (not isinstance(ids, list) or not all(map(valid_user_id, ids))
+                or len(ids) != len(set(ids))):
+            raise ValueError(f"{pid} 的维护者必须是不重复的正整数 ID 数组")
+    return owners
+
+
+def check_author(root, pid, existing, uid):
+    """只信任 main 上的登记表，绝不从包内 author 推断或补领已有 ID。"""
+    try:
+        owners = load_maintainers(root)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"无法读取维护者登记表 {MAINTAINERS}：{exc}") from exc
+    if existing:
+        if pid not in owners:
+            raise ValueError(f"{pid} 已上架但未登记维护者")
+        if not owners[pid]:
+            raise ValueError(f"{pid} 由官方维护，不接受自动更新")
+        if uid not in owners[pid]:
+            raise ValueError(f"Issue 作者（GitHub ID {uid}）不是 {pid} 的登记维护者")
+    else:
+        # 缺少源码或外部记录时也不能将已发布的 ID 当作首次投稿。
+        registry = root / "registry.json"
+        listed = registry.is_file() and any(
+            entry["id"] == pid for entry in json.loads(registry.read_text(encoding="utf-8"))["plugins"]
+        )
+        if pid in owners or listed or (root / "plugins" / pid).exists():
+            raise ValueError(f"{pid} 已存在，不能作为新插件登记")
+    return owners
+
+
+def register(root, owners, pid, uid):
+    owners[pid] = [uid]
+    rows = [f'  "{key}": {json.dumps(ids)}' for key, ids in sorted(owners.items())]
+    (root / MAINTAINERS).write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 
 
 def download(url: str, dest: Path) -> int:
@@ -51,7 +111,7 @@ def download(url: str, dest: Path) -> int:
 
 
 def existing_version(pid: str, repo_root: Path = ROOT):
-    if not pid or not novaplugin.ID_RE.match(pid):
+    if not pid or not novaplugin.ID_RE.fullmatch(pid):
         return None, None
     folder = repo_root / "plugins" / pid
     if (folder / "manifest.yaml").is_file():
@@ -62,7 +122,7 @@ def existing_version(pid: str, repo_root: Path = ROOT):
         raw = json.loads(ext.read_text(encoding="utf-8"))
         items = raw.get("plugins") if isinstance(raw, dict) else raw
         for item in items or []:
-            if isinstance(item, dict) and item.get("id") == pid:
+            if isinstance(item, dict) and str(item.get("id", "")).strip() == pid:
                 return "external", str(item.get("version", ""))
     return None, None
 
@@ -71,7 +131,7 @@ def write_external(m: dict, files: dict, url: str, digest: str, size: int, repo_
     ext = repo_root / "external.json"
     raw = json.loads(ext.read_text(encoding="utf-8")) if ext.is_file() else []
     items = raw.get("plugins") if isinstance(raw, dict) else raw
-    items = [i for i in (items or []) if not (isinstance(i, dict) and i.get("id") == m["id"])]
+    items = [i for i in (items or []) if not (isinstance(i, dict) and str(i.get("id", "")).strip() == m["id"])]
     readme = build_registry.extract_readme(files, "") if "README.md" in files else ""
     entry = {
         "id": m["id"],
@@ -111,10 +171,18 @@ def write_folder(pid: str, files: dict, manifest_text: str, repo_root: Path = RO
         (folder / name).write_bytes(data)
 
 
-def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = None):
+def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = None, *, issue_author_id=None):
     """Returns (ok, lines, meta). `lines` is the Markdown report body."""
     repo_root = Path(repo_root).resolve() if repo_root else ROOT
     lines, meta = [], {}
+    if isinstance(issue_author_id, str) and re.fullmatch(r"[1-9][0-9]{0,18}", issue_author_id):
+        issue_author_id = int(issue_author_id)
+    if dry_run and issue_author_id is None:
+        lines.append("**仅检查包格式，未核验投稿权限。**")
+    elif not valid_user_id(issue_author_id):
+        return False, ["缺少有效的 Issue 作者 GitHub 数字 ID，不能自动收录。请联系维护者或提交手工 PR。"], meta
+    else:
+        meta["issue_author_id"] = issue_author_id
     with tempfile.TemporaryDirectory() as tmp:
         pkg = Path(tmp) / "submission.novaplugin"
         try:
@@ -124,15 +192,15 @@ def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = No
             else:
                 size = download(url, pkg)
         except Exception as e:  # network errors, HTTP errors, size cap
-            return False, [f"下载失败：{e}"], meta
+            return False, lines + [f"下载失败：{inline(e)}"], meta
         data = pkg.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         try:
             files, text, errors = novaplugin.read_zip(pkg)
         except Exception as e:
-            return False, [f"不是有效的 .novaplugin（zip）文件：{e}"], meta
+            return False, lines + [f"不是有效的 .novaplugin（zip）文件：{inline(e)}"], meta
     if text is None:
-        return False, ["包里没有 manifest.yaml"], meta
+        return False, lines + ["包里没有 manifest.yaml"], meta
     syllables = novaplugin.load_syllables(str(QUANPIN)) if QUANPIN.is_file() else None
     m, e2, warnings = novaplugin.check(files, text, syllables, None, None)
     errors += e2
@@ -160,31 +228,61 @@ def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = No
         if (where == "external") != (ptype == "model"):
             errors.append(f"{pid} 已经以另一种方式上架（{where}），请联系维护者")
 
-    lines += [f"- 插件：`{pid}`（{ptype}）{meta['name']} {ver}", f"- 包大小：{size:,} 字节", f"- SHA-256：`{digest}`"]
-    if old is not None:
-        lines.append(f"- 这是对已上架版本 {old} 的更新")
-    for w in warnings:
-        lines.append(f"- 提示：{w}")
+    if not novaplugin.ID_RE.fullmatch(pid):
+        return False, lines + diagnostics(errors or ["插件 ID 不合法"]), meta
+    if issue_author_id is not None:
+        try:
+            owners = check_author(repo_root, pid, old is not None, issue_author_id)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            lines += ["**投稿权限校验未通过**", "", inline(exc), "",
+                      "请提交手工 PR，或联系市场维护者，通过独立 PR 申请共同维护权限。"]
+            return False, lines, meta
+        action = "已授权更新" if old is not None else "首次登记（合并后生效）"
+        lines.append(f"- GitHub ID：`{issue_author_id}`，{action}")
+    if dry_run and old is not None:
+        lines.append(f"- 已上架版本：{inline(old)}")
+    lines += [f"- 投稿：{inline(pid)}（{inline(ptype)}）{inline(meta['name'])} {inline(ver)}",
+              f"- 投稿包：{size:,} 字节，SHA-256：`{digest}`"]
+    lines += diagnostics(warnings, "提示：")
     if errors:
         lines.append("")
         lines.append("**校验未通过：**")
-        lines += [f"- {e}" for e in errors]
+        lines += diagnostics(errors)
         return False, lines, meta
     if dry_run:
         lines.append("\n校验通过（试运行，未写入仓库）。")
         return True, lines, meta
-    if ptype == "model":
-        write_external(m, files, url, digest, size, repo_root)
-        lines.append("\n校验通过：模型插件登记到 `external.json`（模型文件不进本仓库，用户从上面的地址下载并按 SHA-256 校验）。")
-    else:
-        write_folder(pid, files, text, repo_root)
-        lines.append(f"\n校验通过：文件已放入 `plugins/{pid}/`，由 `build_registry.py` 重新打包。")
-    cmd = [sys.executable, str(ROOT / "scripts" / "build_registry.py"), "--root", str(repo_root)]
-    r = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
-    if r.returncode != 0:
-        out = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(("✗", "    错误", "  - "))]
-        lines.append("\n**重建 registry.json 失败：**\n```\n" + "\n".join(out[-40:]) + "\n```")
-        return False, lines, meta
+    # 构建器会重写整个 dist/。先在临时副本校验，成功后只落盘本次投稿涉及的文件。
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        for name in ("plugins", "dist"):
+            if (repo_root / name).is_dir():
+                shutil.copytree(repo_root / name, stage / name)
+        for name in ("external.json", "registry.json", build_registry.LIMITS_FILE):
+            if (repo_root / name).is_file():
+                shutil.copyfile(repo_root / name, stage / name)
+        if ptype == "model":
+            write_external(m, files, url, digest, size, stage)
+        else:
+            write_folder(pid, files, text, stage)
+        cmd = [sys.executable, str(ROOT / "scripts" / "build_registry.py"), "--root", str(stage)]
+        r = subprocess.run(cmd, cwd=stage, capture_output=True, text=True)
+        if r.returncode != 0:
+            lines.append("\n**重建 registry.json 失败：**")
+            lines += build_errors((r.stdout + r.stderr).splitlines())
+            return False, lines, meta
+        if ptype == "model":
+            shutil.copyfile(stage / "external.json", repo_root / "external.json")
+            lines.append("\n校验通过：模型只登记到 `external.json`，不收录模型文件。")
+        else:
+            write_folder(pid, files, text, repo_root)
+            (repo_root / "dist").mkdir(exist_ok=True)
+            package = f"dist/{pid}.novaplugin"
+            shutil.copyfile(stage / package, repo_root / package)
+            lines.append(f"\n校验通过：文件已放入 `plugins/{pid}/`，由 `build_registry.py` 重新打包。")
+        shutil.copyfile(stage / "registry.json", repo_root / "registry.json")
+        if old is None:
+            register(repo_root, owners, pid, issue_author_id)
     return True, lines, meta
 
 
@@ -194,10 +292,11 @@ def main():
     ap.add_argument("--report", required=True)
     ap.add_argument("--meta", help="写出 JSON（id / type / version …），给 workflow 用")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--issue-author-id", help="Issue 原作者的 GitHub 数字 ID，正式收录必填")
     ap.add_argument("--file", help="本地测试用：直接读这个包，不下载（url 只用于登记）")
     ap.add_argument("--root", default=str(ROOT), help="目标仓库根目录（默认本仓库）")
     a = ap.parse_args()
-    ok, lines, meta = ingest(a.url.strip(), a.dry_run, a.file, Path(a.root))
+    ok, lines, meta = ingest(a.url.strip(), a.dry_run, a.file, Path(a.root), issue_author_id=a.issue_author_id)
     Path(a.report).write_text("\n".join(lines) + "\n", encoding="utf-8")
     if a.meta:
         Path(a.meta).write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
