@@ -1,0 +1,20 @@
+id: email-url-complete
+type: hook
+name: 邮箱网址补全
+version: 1.0.1
+author: sinper
+license: MIT
+homepage: https://github.com/sinper-zyj/nova-email-url-complete
+min_nova: 1.0.6.3
+description: 打邮箱、网址时补全常用域名；支持域名快捷码，如 GH、abc@gh、www.gh
+hook_point: [translate, key, commit]
+capabilities: [clear_composition]
+settings:
+  email_complete: {type: bool, label: "补全邮箱域名", default: true, hint: "打 abc@gm 时给出 abc@gmail.com 等候选"}
+  url_complete: {type: bool, label: "补全网址域名", default: true, hint: "打 www.gh、https://gh 时补全成完整网址"}
+  bare_shortcuts: {type: bool, label: "启用大写域名快捷码", default: true, hint: "输入大写 GH、X 等直接出 github.com、x.com；小写 gh 仍是拼音"}
+  bare_site: {type: bool, label: "直接打站点名补全网址", default: false, hint: "开启后打 baid 出 www.baidu.com、deepse 出 www.deepseek.com；会优先于同按键的中文候选"}
+  underscore_email: {type: bool, label: "下划线用户名保留英文", default: false, hint: "开启后任何小写字母前缀按 _ 都原样保留（如 zhang_san、li_ming、wang_li）；代价是中文组字中途按 _ 不再出「——」"}
+files:
+  README.md: 893f96b118259c7a7975bea8f4ececb147d9485ab56cb785d74afe53041f88b6
+  hook.lua: d5498ed031bd8a9f9949adbdbb974c596d4d962b48f7abf016169f2f34451a0c
