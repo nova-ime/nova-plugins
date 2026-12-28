@@ -1,0 +1,547 @@
+# 编程 / IT 术语（中文词条，人工整理；拼音由 pypinyin 标注并校对）。
+变量	bian liang
+常量	chang liang
+字面量	zi mian liang
+标识符	biao shi fu
+关键字	guan jian zi
+保留字	bao liu zi
+数据类型	shu ju lei xing
+整数	zheng shu
+浮点数	fu dian shu
+布尔值	bu er zhi
+字符	zi fu
+字符串	zi fu chuan
+数组	shu zu
+列表	lie biao
+元组	yuan zu
+集合	ji he
+字典	zi dian
+哈希表	ha xi biao
+散列表	san lie biao
+哈希函数	ha xi han shu
+哈希冲突	ha xi chong tu
+栈	zhan
+队列	dui lie
+双端队列	shuang duan dui lie
+优先队列	you xian dui lie
+链表	lian biao
+双向链表	shuang xiang lian biao
+循环链表	xun huan lian biao
+树	shu
+二叉树	er cha shu
+二叉搜索树	er cha sou suo shu
+平衡二叉树	ping heng er cha shu
+红黑树	hong hei shu
+字典树	zi dian shu
+前缀树	qian zhui shu
+线段树	xian duan shu
+堆	dui
+大顶堆	da ding dui
+小顶堆	xiao ding dui
+图	tu
+有向图	you xiang tu
+无向图	wu xiang tu
+邻接表	lin jie biao
+邻接矩阵	lin jie ju zhen
+并查集	bing cha ji
+拓扑排序	tuo pu pai xu
+深度优先搜索	shen du you xian sou suo
+广度优先搜索	guang du you xian sou suo
+二分查找	er fen cha zhao
+快速排序	kuai su pai xu
+归并排序	gui bing pai xu
+冒泡排序	mao pao pai xu
+插入排序	cha ru pai xu
+选择排序	xuan ze pai xu
+堆排序	dui pai xu
+计数排序	ji shu pai xu
+桶排序	tong pai xu
+基数排序	ji shu pai xu
+动态规划	dong tai gui hua
+贪心算法	tan xin suan fa
+回溯算法	hui su suan fa
+分治法	fen zhi fa
+递归	di gui
+迭代	die dai
+时间复杂度	shi jian fu za du
+空间复杂度	kong jian fu za du
+算法	suan fa
+数据结构	shu ju jie gou
+函数	han shu
+方法	fang fa
+参数	can shu
+返回值	fan hui zhi
+重载	chong zai
+重写	chong xie
+覆盖	fu gai
+继承	ji cheng
+多态	duo tai
+封装	feng zhuang
+抽象	chou xiang
+接口	jie kou
+类	lei
+对象	dui xiang
+实例	shi li
+构造函数	gou zao han shu
+析构函数	xi gou han shu
+静态方法	jing tai fang fa
+成员变量	cheng yuan bian liang
+局部变量	ju bu bian liang
+全局变量	quan ju bian liang
+作用域	zuo yong yu
+闭包	bi bao
+回调函数	hui diao han shu
+匿名函数	ni ming han shu
+高阶函数	gao jie han shu
+纯函数	chun han shu
+副作用	fu zuo yong
+泛型	fan xing
+反射	fan she
+注解	zhu jie
+枚举	mei ju
+结构体	jie gou ti
+联合体	lian he ti
+指针	zhi zhen
+引用	yin yong
+内存	nei cun
+堆内存	dui nei cun
+栈内存	zhan nei cun
+内存泄漏	nei cun xie lou
+内存溢出	nei cun yi chu
+栈溢出	zhan yi chu
+空指针	kong zhi zhen
+空指针异常	kong zhi zhen yi chang
+空引用	kong yin yong
+野指针	ye zhi zhen
+缓冲区溢出	huan chong qu yi chu
+段错误	duan cuo wu
+编译错误	bian yi cuo wu
+语法错误	yu fa cuo wu
+类型错误	lei xing cuo wu
+运行时错误	yun xing shi cuo wu
+逻辑错误	luo ji cuo wu
+异常处理	yi chang chu li
+错误码	cuo wu ma
+调试	tiao shi
+断点	duan dian
+单步执行	dan bu zhi xing
+调用栈	diao yong zhan
+堆栈跟踪	dui zhan gen zong
+编译器	bian yi qi
+解释器	jie shi qi
+汇编器	hui bian qi
+链接器	lian jie qi
+加载器	jia zai qi
+虚拟机	xu ni ji
+字节码	zi jie ma
+机器码	ji qi ma
+源代码	yuan dai ma
+目标代码	mu biao dai ma
+可执行文件	ke zhi xing wen jian
+库	ku
+依赖	yi lai
+依赖注入	yi lai zhu ru
+控制反转	kong zhi fan zhuan
+面向对象	mian xiang dui xiang
+面向过程	mian xiang guo cheng
+面向切面	mian xiang qie mian
+设计模式	she ji mo shi
+单例模式	dan li mo shi
+工厂模式	gong chang mo shi
+抽象工厂	chou xiang gong chang
+建造者模式	jian zao zhe mo shi
+原型模式	yuan xing mo shi
+适配器模式	shi pei qi mo shi
+装饰器模式	zhuang shi qi mo shi
+代理模式	dai li mo shi
+外观模式	wai guan mo shi
+桥接模式	qiao jie mo shi
+组合模式	zu he mo shi
+享元模式	xiang yuan mo shi
+观察者模式	guan cha zhe mo shi
+策略模式	ce lve mo shi
+模板方法	mu ban fang fa
+状态模式	zhuang tai mo shi
+命令模式	ming ling mo shi
+责任链模式	ze ren lian mo shi
+迭代器模式	die dai qi mo shi
+中介者模式	zhong jie zhe mo shi
+备忘录模式	bei wang lu mo shi
+访问者模式	fang wen zhe mo shi
+解释器模式	jie shi qi mo shi
+开闭原则	kai bi yuan ze
+里氏替换	li shi ti huan
+依赖倒置	yi lai dao zhi
+接口隔离	jie kou ge li
+单一职责	dan yi zhi ze
+迪米特法则	di mi te fa ze
+领域驱动设计	ling yu qu dong she ji
+领域模型	ling yu mo xing
+实体	shi ti
+值对象	zhi dui xiang
+聚合根	ju he gen
+仓储	cang chu
+领域事件	ling yu shi jian
+应用服务	ying yong fu wu
+分层架构	fen ceng jia gou
+六边形架构	liu bian xing jia gou
+整洁架构	zheng jie jia gou
+单体应用	dan ti ying yong
+微服务	wei fu wu
+微内核	wei nei he
+事件驱动	shi jian qu dong
+消息队列	xiao xi dui lie
+发布订阅	fa bu ding yue
+生产者	sheng chan zhe
+消费者	xiao fei zhe
+死信队列	si xin dui lie
+延迟队列	yan chi dui lie
+幂等性	mi deng xing
+分布式事务	fen bu shi shi wu
+两阶段提交	liang jie duan ti jiao
+补偿事务	bu chang shi wu
+最终一致性	zui zhong yi zhi xing
+强一致性	qiang yi zhi xing
+弱一致性	ruo yi zhi xing
+缓存	huan cun
+本地缓存	ben di huan cun
+分布式缓存	fen bu shi huan cun
+多级缓存	duo ji huan cun
+缓存穿透	huan cun chuan tou
+缓存击穿	huan cun ji chuan
+缓存雪崩	huan cun xue beng
+缓存失效	huan cun shi xiao
+缓存更新	huan cun geng xin
+读写分离	du xie fen li
+主从复制	zhu cong fu zhi
+分库分表	fen ku fen biao
+垂直拆分	chui zhi chai fen
+水平拆分	shui ping chai fen
+分片	fen pian
+一致性哈希	yi zhi xing ha xi
+负载均衡	fu zai jun heng
+反向代理	fan xiang dai li
+正向代理	zheng xiang dai li
+网关	wang guan
+限流	xian liu
+熔断	rong duan
+降级	jiang ji
+服务熔断	fu wu rong duan
+服务降级	fu wu jiang ji
+重试机制	chong shi ji zhi
+超时控制	chao shi kong zhi
+链路追踪	lian lu zhui zong
+分布式追踪	fen bu shi zhui zong
+可观测性	ke guan ce xing
+监控	jian kong
+指标	zhi biao
+日志	ri zhi
+告警	gao jing
+健康检查	jian kang jian cha
+灰度发布	hui du fa bu
+蓝绿部署	lan lv bu shu
+金丝雀发布	jin si que fa bu
+滚动更新	gun dong geng xin
+持续集成	chi xu ji cheng
+持续交付	chi xu jiao fu
+持续部署	chi xu bu shu
+开发运维	kai fa yun wei
+配置中心	pei zhi zhong xin
+注册中心	zhu ce zhong xin
+服务注册	fu wu zhu ce
+服务发现	fu wu fa xian
+容器	rong qi
+容器化	rong qi hua
+镜像	jing xiang
+编排	bian pai
+集群	ji qun
+节点	jie dian
+副本	fu ben
+主节点	zhu jie dian
+从节点	cong jie dian
+工作节点	gong zuo jie dian
+控制平面	kong zhi ping mian
+数据平面	shu ju ping mian
+有状态	you zhuang tai
+无状态	wu zhuang tai
+声明式	sheng ming shi
+命令式	ming ling shi
+进程	jin cheng
+线程	xian cheng
+协程	xie cheng
+并发	bing fa
+并行	bing xing
+同步	tong bu
+异步	yi bu
+阻塞	zu se
+非阻塞	fei zu se
+线程池	xian cheng chi
+进程池	jin cheng chi
+任务队列	ren wu dui lie
+上下文切换	shang xia wen qie huan
+锁	suo
+互斥锁	hu chi suo
+自旋锁	zi xuan suo
+读写锁	du xie suo
+乐观锁	le guan suo
+悲观锁	bei guan suo
+分布式锁	fen bu shi suo
+死锁	si suo
+活锁	huo suo
+饥饿	ji e
+竞态条件	jing tai tiao jian
+数据竞争	shu ju jing zheng
+原子性	yuan zi xing
+有序性	you xu xing
+可见性	ke jian xing
+内存屏障	nei cun ping zhang
+信号量	xin hao liang
+条件变量	tiao jian bian liang
+操作系统	cao zuo xi tong
+内核	nei he
+用户态	yong hu tai
+内核态	nei he tai
+系统调用	xi tong diao yong
+中断	zhong duan
+进程调度	jin cheng diao du
+虚拟内存	xu ni nei cun
+分页	fen ye
+分段	fen duan
+页表	ye biao
+页面置换	ye mian zhi huan
+文件系统	wen jian xi tong
+索引节点	suo yin jie dian
+软链接	ruan lian jie
+硬链接	ying lian jie
+设备驱动	she bei qu dong
+网络协议	wang luo xie yi
+传输控制协议	chuan shu kong zhi xie yi
+互联网协议	hu lian wang xie yi
+域名系统	yu ming xi tong
+套接字	tao jie zi
+端口号	duan kou hao
+三次握手	san ci wo shou
+四次挥手	si ci hui shou
+滑动窗口	hua dong chuang kou
+拥塞控制	yong se kong zhi
+流量控制	liu liang kong zhi
+路由表	lu you biao
+子网掩码	zi wang yan ma
+网络地址转换	wang luo di zhi zhuan huan
+交换机	jiao huan ji
+路由器	lu you qi
+防火墙	fang huo qiang
+负载均衡器	fu zai jun heng qi
+代理服务器	dai li fu wu qi
+虚拟专用网络	xu ni zhuan yong wang luo
+内容分发网络	nei rong fen fa wang luo
+域名解析	yu ming jie xi
+安全套接层	an quan tao jie ceng
+传输层安全	chuan shu ceng an quan
+跨站脚本	kua zhan jiao ben
+跨站请求伪造	kua zhan qing qiu wei zao
+注入攻击	zhu ru gong ji
+同源策略	tong yuan ce lve
+跨域请求	kua yu qing qiu
+会话劫持	hui hua jie chi
+权限控制	quan xian kong zhi
+身份认证	shen fen ren zheng
+访问令牌	fang wen ling pai
+刷新令牌	shua xin ling pai
+单点登录	dan dian deng lu
+多因素认证	duo yin su ren zheng
+加密	jia mi
+解密	jie mi
+哈希	ha xi
+签名	qian ming
+验签	yan qian
+数字签名	shu zi qian ming
+对称加密	dui chen jia mi
+非对称加密	fei dui chen jia mi
+公钥	gong yao
+私钥	si yao
+证书	zheng shu
+证书链	zheng shu lian
+密钥交换	mi yao jiao huan
+摘要算法	zhai yao suan fa
+加盐	jia yan
+前端	qian duan
+后端	hou duan
+全栈	quan zhan
+浏览器内核	liu lan qi nei he
+渲染引擎	xuan ran yin qing
+文档对象模型	wen dang dui xiang mo xing
+事件循环	shi jian xun huan
+事件冒泡	shi jian mao pao
+事件捕获	shi jian bu huo
+事件委托	shi jian wei tuo
+宏任务	hong ren wu
+微任务	wei ren wu
+异步编程	yi bu bian cheng
+事件总线	shi jian zong xian
+状态管理	zhuang tai guan li
+组件化	zu jian hua
+单文件组件	dan wen jian zu jian
+虚拟节点	xu ni jie dian
+单页应用	dan ye ying yong
+服务端渲染	fu wu duan xuan ran
+客户端渲染	ke hu duan xuan ran
+静态站点生成	jing tai zhan dian sheng cheng
+响应式布局	xiang ying shi bu ju
+弹性盒布局	tan xing he bu ju
+网格布局	wang ge bu ju
+模块化	mo kuai hua
+打包工具	da bao gong ju
+模块联邦	mo kuai lian bang
+热更新	re geng xin
+懒加载	lan jia zai
+预加载	yu jia zai
+代码分割	dai ma fen ge
+摇树优化	yao shu you hua
+资源压缩	zi yuan ya suo
+缓存策略	huan cun ce lve
+首屏渲染	shou ping xuan ran
+白屏时间	bai ping shi jian
+回流	hui liu
+重绘	chong hui
+合成层	he cheng ceng
+无障碍	wu zhang ai
+国际化	guo ji hua
+本地化	ben di hua
+响应式设计	xiang ying shi she ji
+跨域	kua yu
+同源	tong yuan
+请求头	qing qiu tou
+响应头	xiang ying tou
+状态码	zhuang tai ma
+路由	lu you
+中间件	zhong jian jian
+控制器	kong zhi qi
+视图	shi tu
+模板引擎	mu ban yin qing
+表单验证	biao dan yan zheng
+数据校验	shu ju jiao yan
+浮层	fu ceng
+弹窗	tan chuang
+下拉框	xia la kuang
+文本框	wen ben kuang
+复选框	fu xuan kuang
+单选框	dan xuan kuang
+轮播图	lun bo tu
+分页器	fen ye qi
+面包屑	mian bao xie
+锚点	mao dian
+伪类	wei lei
+伪元素	wei yuan su
+盒模型	he mo xing
+选择器	xuan ze qi
+权重	quan zhong
+层叠上下文	ceng die shang xia wen
+块级元素	kuai ji yuan su
+行内元素	hang nei yuan su
+弹性盒	tan xing he
+网格系统	wang ge xi tong
+媒体查询	mei ti cha xun
+视口	shi kou
+设备像素比	she bei xiang su bi
+矢量图	shi liang tu
+位图	wei tu
+渐变	jian bian
+动画	dong hua
+过渡	guo du
+变换	bian huan
+滤镜	lv jing
+阴影	yin ying
+圆角	yuan jiao
+数据库	shu ju ku
+关系型数据库	guan xi xing shu ju ku
+表	biao
+索引	suo yin
+主键	zhu jian
+外键	wai jian
+唯一约束	wei yi yue shu
+事务	shi wu
+隔离级别	ge li ji bie
+脏读	zang du
+不可重复读	bu ke chong fu du
+幻读	huan du
+查询	cha xun
+查询优化	cha xun you hua
+执行计划	zhi xing ji hua
+慢查询	man cha xun
+连接池	lian jie chi
+游标	you biao
+存储过程	cun chu guo cheng
+触发器	chu fa qi
+范式	fan shi
+第一范式	di yi fan shi
+第二范式	di er fan shi
+第三范式	di san fan shi
+反范式	fan fan shi
+分表	fen biao
+分区	fen qu
+数据仓库	shu ju cang ku
+数据集市	shu ju ji shi
+数据湖	shu ju hu
+数据管道	shu ju guan dao
+数据清洗	shu ju qing xi
+数据转换	shu ju zhuan huan
+数据加载	shu ju jia zai
+数据标注	shu ju biao zhu
+数据集	shu ju ji
+训练集	xun lian ji
+验证集	yan zheng ji
+测试集	ce shi ji
+特征工程	te zheng gong cheng
+过拟合	guo ni he
+欠拟合	qian ni he
+正则化	zheng ze hua
+梯度下降	ti du xia jiang
+反向传播	fan xiang chuan bo
+损失函数	sun shi han shu
+激活函数	ji huo han shu
+神经网络	shen jing wang luo
+卷积神经网络	juan ji shen jing wang luo
+循环神经网络	xun huan shen jing wang luo
+变换器	bian huan qi
+注意力机制	zhu yi li ji zhi
+自注意力	zi zhu yi li
+多头注意力	duo tou zhu yi li
+大语言模型	da yu yan mo xing
+语言模型	yu yan mo xing
+预训练	yu xun lian
+微调	wei tiao
+提示词	ti shi ci
+提示工程	ti shi gong cheng
+上下文窗口	shang xia wen chuang kou
+词元	ci yuan
+令牌	ling pai
+嵌入	qian ru
+向量	xiang liang
+向量数据库	xiang liang shu ju ku
+检索增强生成	jian suo zeng qiang sheng cheng
+知识图谱	zhi shi tu pu
+自然语言处理	zi ran yu yan chu li
+计算机视觉	ji suan ji shi jue
+语音识别	yu yin shi bie
+图像识别	tu xiang shi bie
+目标检测	mu biao jian ce
+语义分割	yu yi fen ge
+机器学习	ji qi xue xi
+深度学习	shen du xue xi
+强化学习	qiang hua xue xi
+监督学习	jian du xue xi
+无监督学习	wu jian du xue xi
+半监督学习	ban jian du xue xi
+模型评估	mo xing ping gu
+准确率	zhun que lv
+精确率	jing que lv
+召回率	zhao hui lv
+混淆矩阵	hun xiao ju zhen
+推理	tui li
+量化	liang hua
+蒸馏	zheng liu
+剪枝	jian zhi
+幻觉	huan jue
+基座模型	ji zuo mo xing
+对齐	dui qi
