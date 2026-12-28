@@ -1,0 +1,15 @@
+id: studio-611ee99c9336c234f448df1d81c8148a-base
+type: theme
+name: "向日葵 · 晴午"
+version: 1.0.2
+api_version: 1
+author: "Violet"
+license: "CC BY-NC-SA 4.0"
+source: "配色灵感来自文森特·梵高的《向日葵》系列"
+appearance: light
+min_nova: "1.0.6.3"
+description: "暖白底、葵花黄焦点与橄榄绿拼音的浅色主题，无需图片组件。"
+files:
+  README.md: 4645335dda9752e638310cccf44b90c582173affa4753aa3fd00dffd8c9feba3
+  preview.png: 318b39290c854774f94ed34b0818f46b2c431805d073daf4977c4321a0d96a9c
+  theme.yaml: 8329bb1b27c414eb14d6c64e22368917054adbdca535673f3218bd8a5ad6c620
