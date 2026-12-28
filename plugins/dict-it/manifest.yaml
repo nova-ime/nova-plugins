@@ -1,0 +1,14 @@
+id: dict-it
+type: dict
+name: 编程术语词库
+version: 1.0.1
+author: sinper
+license: MIT
+homepage: https://github.com/sinper-zyj/nova-dict-packs
+description: 编程、IT 常用中文术语：数据结构、并发、网络、数据库、人工智能等
+min_nova: 1.0.5.5
+lang: zh
+source: 由本项目人工筛选整理的常见 IT 术语，拼音用 pypinyin 标注并人工校对
+files:
+  README.md: 556b1f70afa283faa79f7910b9de54ced07347f60ecf8e36f989595a338b27de
+  words.tsv: 3a4652588b8f3630b329530779fe31155221d3f8c67721505743143bd264fd1e
