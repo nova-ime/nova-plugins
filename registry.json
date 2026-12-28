@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T12:02:17Z",
+  "updated_at": "2026-12-28T11:55:24Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -694,6 +694,29 @@
       "sha256": "daec4f585ff2232d792181a20555ed7594ce672f9252339f56745f1e452e6546",
       "size": 286772,
       "readme": "适用版本：macOS 从 1.0.6.3-beta.6 起，Windows 从 1.0.6.3-beta.8 起。\n\n![候选窗预览](preview.png)\n\n# 大肥鱼 · 深海晚安\n\n月牙别在深蓝书角，大肥鱼抱着小鲸鱼，伴着海浪入睡。\n\n皮肤设计与编排由 Violet 完成。角色原画来自 B 站 @ZipZipPipe，已获授权。人物姿势、框体和装饰依照原画设定使用 OpenAI ImageGen 绘制。\n\n本作品采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可。请保留署名，限非商业使用，改编发布时注明改动并沿用相同许可。\n\n## 使用\n\n在支持静态图片皮肤的 Nova Windows 版中双击导入，按提示安装静态皮肤组件，再到「设置 → 外观」选择并应用本主题。没有图片组件时可使用基础配色。预览文字仅作示例，字体由本机提供。\n\n## 改搭配\n\n用[星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)实验版打开本插件，另存为独立副本即可调整配色、框体和装饰。人物、挂件与边饰均为独立静态图层。"
+    },
+    {
+      "id": "studio-db7d20ac75b767df1696a6eb745bff50-static",
+      "type": "theme",
+      "name": "哥特 · 玫瑰窗",
+      "version": "1.0.0",
+      "min_nova_version": "1.0.6.3",
+      "compat": {
+        "requires": [
+          "theme:skin-v1"
+        ],
+        "macos": "1.0.6.3-beta.6",
+        "windows": "1.0.6.3-beta.8"
+      },
+      "author": "Violet",
+      "license": "CC BY-NC-SA 4.0",
+      "description": "十二瓣玫瑰窗嵌入尖拱，宝蓝与胭脂红的玻璃映亮细石窗棂。",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/studio-db7d20ac75b767df1696a6eb745bff50-static.novaplugin",
+      "download_url": "",
+      "sha256": "da717ebf220e78d01589c22d89deb5e03995c817e6869412dd6afd33196ce903",
+      "size": 337199,
+      "readme": "适用版本：macOS 从 1.0.6.3-beta.6 起，Windows 从 1.0.6.3-beta.8 起。\n\n# 哥特 · 玫瑰窗\n\n十二瓣玫瑰窗嵌入尖拱，宝蓝与胭脂红的玻璃映亮细石窗棂。\n\n署名为 Violet。由 GPT-6.3 Astra 制作，框体、插画和纹饰均由原创矢量路径生成，未使用第三方图像。\n\n按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 分享。改编请标注修改并沿用相同许可，仅限非商业使用。\n\n启用静态图片组件后可显示框体与装饰。未启用时可使用基础配色。\n\n![候选窗预览](preview.png)\n"
     },
     {
       "id": "studio-e6eb962deb789891c356465be52ca182-static",

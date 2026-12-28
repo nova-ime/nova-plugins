@@ -1,0 +1,11 @@
+version: 1
+wrap: panel
+frame: frame.png
+slice: [36, 36, 36, 36]
+frame_padding: [18, 11, 44, 14]
+min_width: 182
+frame_height: 86
+decorations:
+  - {image: layer-1.png, layer: foreground, side: right, mode: center, width: 92, x: 50, y: -4}
+  - {image: layer-2.png, layer: foreground, side: left, mode: center, width: 26, x: -10, y: 0}
+  - {image: layer-3.png, layer: foreground, side: bottom, mode: center, width: 112, x: -10, y: 15}

@@ -1,0 +1,20 @@
+id: studio-db7d20ac75b767df1696a6eb745bff50-static
+type: theme
+name: "哥特 · 玫瑰窗"
+version: 1.0.0
+api_version: 1
+author: "Violet"
+license: "CC BY-NC-SA 4.0"
+source: "由 GPT-6.3 Astra 制作，框体、插画和纹饰均由原创矢量路径生成，未使用第三方图像。"
+appearance: dark
+min_nova: "1.0.6.3"
+description: "十二瓣玫瑰窗嵌入尖拱，宝蓝与胭脂红的玻璃映亮细石窗棂。"
+files:
+  README.md: 850e4826d9a15ba8362676b0c6c9c12740cf41b2814dc6162f125622d89f0517
+  frame.png: 4254297cf0842249d0b38e0c41a98f61983efbc87055b625123abd21cb0254a7
+  layer-1.png: 84b2dc395a4ab80429e0eb08d3a43ae6125cf57aa2b27aa1d3fa4fbaf583bc85
+  layer-2.png: b9d21474b60a2a60c1e6aa4b30b90a8cebb4ebd0a8a42bfb058400ead9c86976
+  layer-3.png: 991ee839de1faefc1234dd383101acc77cd81fde47e40c96785fe1e3218972eb
+  preview.png: 90ab8db15b99ed5558341fc0f2e0ba3afc7dd393b7de0f52b998f6e12dd3cf1e
+  skin.yaml: 87ffb28bbe1b29255e09ed210a6ae6e2991405802ff4dea9a5a112de0e2dc229
+  theme.yaml: b033b89bf720b892230106150b3d991e81d45c27a3e21d4968828b2bd3512336

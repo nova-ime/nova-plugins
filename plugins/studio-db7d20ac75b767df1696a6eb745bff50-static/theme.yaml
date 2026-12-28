@@ -1,0 +1,46 @@
+version: 1
+name: "哥特 · 玫瑰窗"
+author: "Violet"
+appearance: dark
+font:
+  face: "Microsoft YaHei UI"
+  mono: "Consolas"
+  size: 16
+  latin: "Segoe UI"
+  preedit_size: 14
+layout:
+  edge: 8
+  column_gap: 10
+  row_height: 1.48
+  chip_height: 1.5
+  backdrop: auto
+  preedit_position: auto
+  preedit_gap: 5
+style:
+  chip_padding: 7
+  chip_radius: 5
+  card_radius: 7
+  connector: bar
+  branch: rounded
+  divider: line
+  syllable_separator: space
+  selected_char: invert
+  preview_alt: dashed
+colors:
+  alt_fill: "#2A2640"
+  alt_hover: "#40344E"
+  blue: "#354560"
+  branch: "#C589A7"
+  card: "#151832"
+  chip_text: "#ECEDFF"
+  connector: "#74A0BD"
+  dim: "#B2B1C2"
+  divider: "#4B4C63"
+  focus: "#9FDDFB"
+  focus_text: "#151841"
+  green: "#1C3D48"
+  orange: "#483232"
+  preedit: "#A9DFFB"
+  purple: "#382F59"
+  share: "#F5D0E7"
+  text: "#F4EFFF"
