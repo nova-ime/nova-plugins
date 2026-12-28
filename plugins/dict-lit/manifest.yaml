@@ -1,0 +1,14 @@
+id: dict-lit
+type: dict
+name: 古诗文典故词库
+version: 1.0.1
+author: sinper
+license: MIT
+homepage: https://github.com/sinper-zyj/nova-dict-packs
+description: 古诗文篇名、词牌、文学术语与成语典故
+min_nova: 1.0.5.5
+lang: zh
+source: 由本项目人工整理的成语典故、文学术语、篇名与词牌，拼音用 pypinyin 标注并人工校对
+files:
+  README.md: 5a83d211771ecdc0bb7b23b07466cddc8d0a1fa7ca692149141efd6a422ea088
+  words.tsv: 5247859edc44a4ed8527c7b32d60104ec2795deec413a1d7cf78e86496ba1365
