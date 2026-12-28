@@ -1,0 +1,14 @@
+id: dict-names
+type: dict
+name: 常见人名地名
+version: 1.0.1
+author: sinper
+license: MIT
+homepage: https://github.com/sinper-zyj/nova-dict-packs
+description: 常见姓名、古今中外人物、地名与景点
+min_nova: 1.0.5.5
+lang: zh
+source: 由本项目人工整理的常见姓名、公开历史/文化人物与地名，拼音用 pypinyin 标注并人工校对
+files:
+  README.md: b559937d9fe2d58386ee848be9c377c510d211a3dad2ef5496363aa6e5b9bef5
+  words.tsv: 410e7993e6f9dd9867efac326e9930b89a3186fedee97a6c285a53630bb16d3e
