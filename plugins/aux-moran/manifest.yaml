@@ -1,0 +1,13 @@
+id: aux-moran
+type: aux
+name: 魔然自然码
+description: 魔然版自然码辅助码：收字 8.4 万，兼顾简繁与魔然拆分习惯，常用字和生僻字都能挑
+label: 魔然
+version: 1.0.0
+author: Project Moran（ksqsf 等）
+license: "CC BY-NC-SA 4.0"
+homepage: https://github.com/rimeinn/rime-moran
+source: rime-moran main components/chars/source/moran_chai.txt（2026-11-24）
+files:
+  README.md: 81c38ee94a9a456ef4fa8b85b0dfe96acca5957345afb9ce47720f2a7498a381
+  codes.tsv: 425acdfd6b752ca1c82e57d40e0054317de64747c21371d8084536af9bf8a2ae

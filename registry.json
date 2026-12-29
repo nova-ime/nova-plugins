@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T09:21:51Z",
+  "updated_at": "2026-12-29T04:01:46Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -72,6 +72,22 @@
       "sha256": "ad7ef3e5ba4b8a6725f3332ca3139f1924a7af5f28fc1461016dc0021b42f656",
       "size": 37120,
       "readme": "# 汉心码辅助码\n\n汉心码是一种拆字结构清晰、上手容易的形码辅助码，常用字覆盖率超过 99%。在一个字的拼音后面加上它的辅助码，候选里就只留下对得上的同音字，不用翻页找。全拼和所有双拼都能用。\n\n1. 在插件中心安装并打开「汉心码」。\n2. 打开 Nova 设置的「输入方式」页，把辅助码换成「汉心码」。\n3. 打拼音时，在要定的字后面按住 Shift 打 1 到 2 个辅助码字母（也可以先按反引号 `` ` `` 再打小写字母）。\n\n码表来自万象拼音（amzxyz），CC-BY-4.0。\n"
+    },
+    {
+      "id": "aux-moran",
+      "type": "aux",
+      "name": "魔然自然码",
+      "version": "1.0.0",
+      "min_nova_version": "",
+      "author": "Project Moran（ksqsf 等）",
+      "license": "CC BY-NC-SA 4.0",
+      "description": "魔然版自然码辅助码：收字 8.4 万，兼顾简繁与魔然拆分习惯，常用字和生僻字都能挑",
+      "homepage": "https://github.com/rimeinn/rime-moran",
+      "package": "dist/aux-moran.novaplugin",
+      "download_url": "",
+      "sha256": "26ee2c61b6e686c575fbdce4cfaa09c27cb7c2591a3aef30b6ac52a40a2ecb22",
+      "size": 310496,
+      "readme": "# 魔然自然码辅助码\n\n魔然版自然码辅助码来自 [rime-moran](https://github.com/rimeinn/rime-moran)（`moran_chai.txt`），收字 8.4 万，覆盖常用简繁字与大字集，保留魔然拆分习惯与首选排序。全拼、所有双拼与智能音形均可直接使用。\n\n1. 在插件中心安装并启用「魔然自然码」。\n2. 打开 Nova 设置的「输入方式」页，把辅助码切换为「魔然自然码」（或在「智能音形」设置里选用「魔然自然码」）。\n3. 常规拼音输入时，在字后按住 Shift 打 1–2 个辅助码字母（或用反引号 `` ` `` 引导）；在智能音形下支持显式引导与小写直输。\n\n码表来自 Project Moran（ksqsf 等），CC BY-NC-SA 4.0。\n"
     },
     {
       "id": "aux-shouyou",
