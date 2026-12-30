@@ -1,0 +1,46 @@
+version: 1
+name: "大肥鱼 · 深海晚安"
+author: "Violet"
+appearance: dark
+font:
+  face: "幼圆"
+  mono: "Segoe UI"
+  size: 16
+  latin: "Segoe UI"
+  preedit_size: 14
+layout:
+  edge: 8
+  column_gap: 9
+  row_height: 1.45
+  chip_height: 1.48
+  backdrop: auto
+  preedit_position: auto
+  preedit_gap: 5
+style:
+  chip_padding: 7
+  chip_radius: 8
+  card_radius: 10
+  connector: bar
+  branch: rounded
+  divider: line
+  syllable_separator: space
+  selected_char: invert
+  preview_alt: dashed
+colors:
+  alt_fill: "#263153"
+  alt_hover: "#384970"
+  blue: "#41568F"
+  branch: "#8998C0"
+  card: "#1E2543"
+  chip_text: "#F9FBFF"
+  connector: "#7F95C2"
+  dim: "#B7C2DE"
+  divider: "#52638F"
+  focus: "#EBC598"
+  focus_text: "#192145"
+  green: "#255C62"
+  orange: "#765143"
+  preedit: "#B1CBFF"
+  purple: "#594C81"
+  share: "#A4BAE1"
+  text: "#F3F4FF"

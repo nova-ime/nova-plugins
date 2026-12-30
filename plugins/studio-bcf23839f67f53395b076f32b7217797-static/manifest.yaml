@@ -1,0 +1,22 @@
+id: studio-bcf23839f67f53395b076f32b7217797-static
+type: theme
+name: "大肥鱼 · 深海晚安"
+version: 1.0.0
+api_version: 1
+author: "Violet"
+license: "CC BY-NC-SA 4.0"
+source: "角色原画：B站 @ZipZipPipe，衍生插图使用 OpenAI ImageGen 绘制"
+appearance: dark
+min_nova: "1.0.6.3"
+description: "月牙别在深蓝书角，大肥鱼抱着小鲸鱼，伴着海浪入睡。"
+files:
+  README.md: 0a516dcc5becc862e678c4df1de1648b3af4352d26ad906dc6334253a3d9d6fd
+  frame.png: 7274c6f8bbb5f8816fd99029f196d160e837a7e2506bc764f7f096f810cd6360
+  layer-1.png: 9dea776e6aa644fad27ce461d060913ccb9649667b3ff94669494a8b62771712
+  layer-2.png: 4fffa0706065ff57cdf536d11ddfa0459bec4643f23107cd95b2426c11994177
+  layer-3.png: 11b960849e8823b5dd8259fee181d2693a4c3347c9f64f9a563a7dd55732eaea
+  layer-4.png: ddfde87c084af82b63a5ee280351c5c138de3eed3b585d6193e044b0697ce4e8
+  layer-5.png: 589326e4f89fb6c25d921d91433c4a7074e073a3e233d1dacfde59e78ba7f28b
+  preview.png: 48c097919949fc13986d7a066625dd7968d76d20098b32940c6f3c320daf6611
+  skin.yaml: 76b7bda264bb73220a4ccd1a377ada15c7b612198af9239bcd13f1c840c19637
+  theme.yaml: a90c351b4f2bbfdedd421d12c8e84fc88bddc11ba7d7b93179d0717f47aee1d5
