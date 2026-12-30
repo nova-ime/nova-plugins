@@ -64,7 +64,7 @@ TYPE_MANIFEST_KEYS = {
     "voice": set(),
     "engine": set(),
 }
-ALLOWED_CAPABILITIES = {"candidate_annotation", "clear_composition", "override_empty_tree", "navigation", "capture_keys", "toggle_mode", "transform_text"}
+ALLOWED_CAPABILITIES = {"candidate_annotation", "candidate_column", "clear_composition", "override_empty_tree", "navigation", "capture_keys", "toggle_mode", "transform_text"}
 ALLOWED_HOOK_POINTS = {
     "key", "translate", "filter", "commit", "idle",
     "on_key", "on_translate", "on_filter", "on_commit", "on_idle",

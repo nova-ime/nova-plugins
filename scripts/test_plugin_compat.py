@@ -75,8 +75,8 @@ class Compatibility(unittest.TestCase):
 
     def test_capability_coverage(self):
         for feature in np.ALLOWED_CAPABILITIES:
-            if feature in ("candidate_annotation", "navigation", "capture_keys"):
-                with self.assertRaisesRegex(ValueError, "尚无已发布宿主" if feature == "capture_keys" else "尚未完成跨端实装验收"):
+            if feature in ("candidate_annotation", "navigation", "capture_keys", "candidate_column"):
+                with self.assertRaisesRegex(ValueError, "尚无已发布宿主" if feature in ("capture_keys", "candidate_column") else "尚未完成跨端实装验收"):
                     contract({"type": "hook", "capabilities": [feature]})
                 continue
             self.assertIn("compat", contract({"type": "hook", "capabilities": [feature]}))
@@ -120,6 +120,9 @@ class Compatibility(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_target({"type": "hook", "capabilities": ["navigation", "capture_keys"]},
                              {}, platform, "1.0.6.3-beta.10")
+            with self.assertRaisesRegex(ValueError, "尚无已发布宿主"):
+                check_target({"type": "hook", "capabilities": ["candidate_column"]},
+                             {}, platform, versions[-1])
 
     def test_release_boundaries(self):
         for platform, versions in VERSIONS.items():

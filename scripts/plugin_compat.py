@@ -46,6 +46,8 @@ def contract(m, *, for_market=True):
         raise ValueError("未知 hook 能力")
     if "capture_keys" in caps:
         raise ValueError("capture_keys 尚无已发布宿主，不可上架")
+    if "candidate_column" in caps:
+        raise ValueError("candidate_column 尚无已发布宿主，不可上架")
     if for_market and (m.get("id") in DESKTOP_HOOKS or {"candidate_annotation", "navigation"}.intersection(caps)):
         reviewed = DESKTOP_HOOKS.get(m.get("id"))
         if (not reviewed or m.get("type") != "hook" or caps != [reviewed[0]]
