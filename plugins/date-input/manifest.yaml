@@ -1,0 +1,16 @@
+id: date-input
+type: hook
+name: 快速日期输入
+description: 大写 N 加 4–8 位数字日期切分与 4 位月日输入，及 8 位完整日期加 1–4 位无符号自然日偏移双向候选
+version: 1.4.1
+author: nova-wanxiang-kit
+license: MIT
+min_nova: 1.0.6
+api_version: 2
+hook_point: [translate]
+settings:
+  enable_offset: {type: bool, label: "启用日期推算", default: false, hint: "开启后，完整8位日期后可继续输入1–4位天数，显示向前、向后及含基准日候选；默认关闭"}
+files:
+  LICENSE.txt: 3e962ea46aae38ed7bf6bb163d4b04e5141b4cbc1889b9b8f03f65f727840228
+  README.md: 3969c7ebe41c7e8b66e9b681d79ad1e78c34f473b4670d2043106b8310d2934f
+  hook.lua: 349b1e3886ec2e4471371969c67fdce88251405f66fb3a5047a0ac3cae43f816
