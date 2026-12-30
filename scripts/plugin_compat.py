@@ -35,6 +35,8 @@ FLOORS = {
 def contract(m, *, for_market=True):
     if for_market and m.get("type") == "phonoshape":
         raise ValueError("智能音形尚无已发布宿主，不可上架")
+    if for_market and m.get("type") == "engine":
+        raise ValueError("输入引擎随 Nova 本体内置，不可上架")
     caps = m.get("capabilities", [])
     if isinstance(caps, str):
         caps = [s.strip() for s in caps.split(",") if s.strip()]

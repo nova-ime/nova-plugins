@@ -34,6 +34,45 @@ class Compatibility(unittest.TestCase):
             _, errors, _ = np.check({**files, **extra}, manifest)
             self.assertIn("智能音形声明不符合 V1 规范", errors)
 
+    def test_engine_validation(self):
+        for pid, payload in (("engine-phonoshape", b"engine\tphonoshape\n"),
+                             ("engine-classic", b"engine\tclassic\n")):
+            with self.subTest(pid=pid):
+                digest = hashlib.sha256(payload).hexdigest()
+                manifest = (
+                    f"id: {pid}\ntype: engine\nname: 测试 {pid}\nversion: 1.0.0\n"
+                    f"author: Nova\nlicense: GPL-3.0\nfiles:\n  engine.tsv: {digest}\n"
+                )
+                files = {"engine.tsv": payload}
+                meta, errors, warnings = np.check(files, manifest, folder_name=pid)
+                self.assertFalse(errors + warnings)
+                self.assertNotIn(pid, registry())
+                self.assertEqual(contract(meta, for_market=False), {})
+                with self.assertRaisesRegex(ValueError, "不可上架"):
+                    contract(meta)
+                for bad_extra in ({"hook.lua": b"return {}"}, {"engine.tsv": b"engine\tcustom\n"}):
+                    _, errs, _ = np.check({**files, **bad_extra}, manifest, folder_name=pid)
+                    self.assertIn("输入引擎声明不符合 V1 规范", errs)
+                bad_manifest = manifest + "settings:\n  k: {type: bool, label: x, default: true}\n"
+                _, errs, _ = np.check(files, bad_manifest, folder_name=pid)
+                self.assertIn("输入引擎声明不符合 V1 规范", errs)
+
+        bad_payload = b"engine\tphonoshape\n"
+        bad_digest = hashlib.sha256(bad_payload).hexdigest()
+        bad_id_manifest = (
+            "id: engine-custom\ntype: engine\nname: 非法引擎\nversion: 1.0.0\n"
+            f"author: Nova\nlicense: GPL-3.0\nfiles:\n  engine.tsv: {bad_digest}\n"
+        )
+        _, errs, _ = np.check({"engine.tsv": bad_payload}, bad_id_manifest, folder_name="engine-custom")
+        self.assertIn("输入引擎声明不符合 V1 规范", errs)
+
+        missing_manifest = (
+            "id: engine-phonoshape\ntype: engine\nname: 缺文件\nversion: 1.0.0\n"
+            "author: Nova\nlicense: GPL-3.0\nfiles: {}\n"
+        )
+        _, errs, _ = np.check({}, missing_manifest, folder_name="engine-phonoshape")
+        self.assertIn("engine 插件要有 engine.tsv", errs)
+
     def test_capability_coverage(self):
         for feature in np.ALLOWED_CAPABILITIES:
             if feature in ("candidate_annotation", "navigation", "capture_keys"):

@@ -25,7 +25,7 @@ from pathlib import Path
 
 ID_RE = re.compile(r"^[a-z0-9_-]{1,64}$")
 FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
-TYPES = ("shuangpin", "aux", "table", "dict", "theme", "keymap", "phrase", "hook", "algebra", "model", "punct", "font", "voice", "phonoshape")
+TYPES = ("shuangpin", "aux", "table", "dict", "theme", "keymap", "phrase", "hook", "algebra", "model", "punct", "font", "voice", "phonoshape", "engine")
 REQUIRED = ("id", "type", "name", "version", "author", "license", "files")
 NEEDS = {
     "shuangpin": "keys.tsv",
@@ -41,6 +41,7 @@ NEEDS = {
     "model": "model.gguf",
     "punct": "symbols.yaml",
     "voice": "model.int8.onnx",
+    "engine": "engine.tsv",
 }
 COMMON_MANIFEST_KEYS = {
     "id", "type", "name", "version", "author", "license", "files",
@@ -61,6 +62,7 @@ TYPE_MANIFEST_KEYS = {
     "punct": set(),
     "font": {"families"},
     "voice": set(),
+    "engine": set(),
 }
 ALLOWED_CAPABILITIES = {"candidate_annotation", "clear_composition", "override_empty_tree", "navigation", "capture_keys", "toggle_mode", "transform_text"}
 ALLOWED_HOOK_POINTS = {
@@ -1409,6 +1411,13 @@ def check(files, manifest_text, syllables=None, base=None, folder_name=None):
         if (pid != "smart-phonoshape" or "settings" in m or set(files) - {need, "README.md"}
                 or files[need] != b"sp\tzrm\tflypy\tmspy\tsogou\naux\tzrm\tflypy\tmoqi\ndefault\tzrm\tzrm\n"):
             errors.append("智能音形声明不符合 V1 规范")
+    elif ptype == "engine":
+        expected = {
+            "engine-phonoshape": b"engine\tphonoshape\n",
+            "engine-classic": b"engine\tclassic\n",
+        }.get(pid)
+        if expected is None or "settings" in m or set(files) - {need, "README.md"} or files[need] != expected:
+            errors.append("输入引擎声明不符合 V1 规范")
     elif ptype == "table":
         check_table(m, files[need], errors, warnings)
     elif ptype == "dict":
