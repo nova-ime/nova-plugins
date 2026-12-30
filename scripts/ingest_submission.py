@@ -17,12 +17,15 @@
 """
 import argparse
 import hashlib
+import ipaddress
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -33,8 +36,18 @@ import build_registry  # noqa: E402
 from submission_report import build_errors, diagnostics, inline  # noqa: E402
 
 MAX_DOWNLOAD = build_registry.MAX_MODEL_BYTES
+MAX_REDIRECTS = 5
 QUANPIN = ROOT / "scripts" / "nova_quanpin.txt"
 MAINTAINERS = "maintainers.json"
+# 内置方案 ID（用户同 ID 插件会覆盖客户端内置）与官方命名空间，仅允许维护者手工 PR。
+RESERVED_SUBMISSION_IDS = {
+    "zrm", "flypy", "mspy", "sogou",
+    "aux-zrm", "aux-flypy", "aux-moqi",
+    "nova",
+}
+BLOCKED_IPS = {
+    ipaddress.ip_address("168.63.129.16"),  # Azure WireServer (GitHub-hosted runner)
+}
 
 
 def valid_user_id(uid):
@@ -77,12 +90,17 @@ def check_author(root, pid, existing, uid):
         if uid not in owners[pid]:
             raise ValueError(f"Issue 作者（GitHub ID {uid}）不是 {pid} 的登记维护者")
     else:
+        if pid in RESERVED_SUBMISSION_IDS or pid.startswith("nova-"):
+            raise ValueError(f"{pid} 属于内置或官方保留 ID，不能通过自动投稿认领")
         # 缺少源码或外部记录时也不能将已发布的 ID 当作首次投稿。
         registry = root / "registry.json"
         listed = registry.is_file() and any(
             entry["id"] == pid for entry in json.loads(registry.read_text(encoding="utf-8"))["plugins"]
         )
-        if pid in owners or listed or (root / "plugins" / pid).exists():
+        plugin_dir = root / "plugins" / pid
+        dist_pkg = root / "dist" / f"{pid}.novaplugin"
+        if (pid in owners or listed or plugin_dir.exists() or plugin_dir.is_symlink()
+                or dist_pkg.exists() or dist_pkg.is_symlink()):
             raise ValueError(f"{pid} 已存在，不能作为新插件登记")
     return owners
 
@@ -93,12 +111,62 @@ def register(root, owners, pid, uid):
     (root / MAINTAINERS).write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
 
 
-def download(url: str, dest: Path) -> int:
-    if not url.startswith("https://"):
+def _check_public_ip(addr: str) -> None:
+    ip = ipaddress.ip_address(addr)
+    eff = getattr(ip, "ipv4_mapped", None) or ip
+    if not eff.is_global or eff in BLOCKED_IPS:
+        raise ValueError(f"不允许访问非公网或受限地址：{addr}")
+
+
+def validate_download_url(url: str) -> None:
+    if not isinstance(url, str) or not url.startswith("https://"):
         raise ValueError("下载地址必须以 https:// 开头")
+    if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url):
+        raise ValueError("下载地址包含非法空白或控制字符")
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("下载地址必须为有效的 https:// URL")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("下载地址不能包含账号凭据")
+    host = parsed.hostname
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        _check_public_ip(host)
+        return
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise ValueError(f"无法解析下载地址域名：{host}") from exc
+    if not infos:
+        raise ValueError(f"无法解析下载地址域名：{host}")
+    for _, _, _, _, sockaddr in infos:
+        _check_public_ip(sockaddr[0])
+
+
+class _SafeHTTPSRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, max_redirects: int = MAX_REDIRECTS):
+        self._max_redirects = max_redirects
+        self._hops = 0
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        self._hops += 1
+        if self._hops > self._max_redirects:
+            raise ValueError(f"重定向次数超过上限（{self._max_redirects} 次）")
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        validate_download_url(target)
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
+def download(url: str, dest: Path) -> int:
+    validate_download_url(url)
     req = urllib.request.Request(url, headers={"User-Agent": "nova-plugins-ingest"})
+    opener = urllib.request.build_opener(_SafeHTTPSRedirectHandler())
     total = 0
-    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+    with opener.open(req, timeout=60) as r, open(dest, "wb") as f:
+        validate_download_url(r.geturl())
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
@@ -110,21 +178,37 @@ def download(url: str, dest: Path) -> int:
     return total
 
 
-def existing_version(pid: str, repo_root: Path = ROOT):
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(1 << 20)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def existing_info(pid: str, repo_root: Path = ROOT):
     if not pid or not novaplugin.ID_RE.fullmatch(pid):
-        return None, None
+        return None, None, None
     folder = repo_root / "plugins" / pid
     if (folder / "manifest.yaml").is_file():
         m, _ = novaplugin.parse_manifest((folder / "manifest.yaml").read_text(encoding="utf-8"))
-        return "plugins", str(m.get("version", ""))
+        return "plugins", str(m.get("version", "")), str(m.get("type", ""))
     ext = repo_root / "external.json"
     if ext.is_file():
         raw = json.loads(ext.read_text(encoding="utf-8"))
         items = raw.get("plugins") if isinstance(raw, dict) else raw
         for item in items or []:
             if isinstance(item, dict) and str(item.get("id", "")).strip() == pid:
-                return "external", str(item.get("version", ""))
-    return None, None
+                return "external", str(item.get("version", "")), str(item.get("type", ""))
+    return None, None, None
+
+
+def existing_version(pid: str, repo_root: Path = ROOT):
+    where, version, _ = existing_info(pid, repo_root)
+    return where, version
 
 
 def write_external(m: dict, files: dict, url: str, digest: str, size: int, repo_root: Path = ROOT):
@@ -193,8 +277,7 @@ def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = No
                 size = download(url, pkg)
         except Exception as e:  # network errors, HTTP errors, size cap
             return False, lines + [f"下载失败：{inline(e)}"], meta
-        data = pkg.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
+        digest = _sha256_file(pkg)
         try:
             files, text, errors = novaplugin.read_zip(pkg)
         except Exception as e:
@@ -220,13 +303,15 @@ def ingest(url: str, dry_run: bool, local_file: str = None, repo_root: Path = No
     se = build_registry.size_error(pid, ptype, size)
     if se:
         errors.append(se)
-    where, old = existing_version(pid, repo_root)
+    where, old, old_type = existing_info(pid, repo_root)
     if old is not None:
         meta["update_of"] = old
         if novaplugin.compare_versions(ver, old) <= 0:
             errors.append(f"已上架的 {pid} 是 {old}，投稿版本 {ver} 必须更高")
         if (where == "external") != (ptype == "model"):
             errors.append(f"{pid} 已经以另一种方式上架（{where}），请联系维护者")
+        elif old_type and old_type != ptype:
+            errors.append(f"{pid} 已上架类型为 {old_type}，不能通过自动更新改为 {ptype}")
 
     if not novaplugin.ID_RE.fullmatch(pid):
         return False, lines + diagnostics(errors or ["插件 ID 不合法"]), meta

@@ -8,6 +8,11 @@ import novaplugin
 
 DIFF_LIMIT = 16 * 1024
 TRUNCATED = "\n\n差异已截断，完整内容请查看 **Files changed**。"
+MANIFEST_SECURITY_KEYS = (
+    "type", "capabilities", "hook_point", "priority",
+    "license", "min_nova", "api_version", "settings",
+)
+FIRST_UPLOAD_KEYS = ("capabilities", "hook_point")
 
 
 def inline(value):
@@ -15,6 +20,27 @@ def inline(value):
     text = str(value)
     clean = "".join(c if c.isprintable() and c != "`" else f"\\u{ord(c):04x}" for c in text[:256])
     return "`" + (clean[:256] or "—") + ("…" if len(clean) > 256 or len(text) > 256 else "") + "`"
+
+
+def _escape_diff_line(line: str) -> str:
+    out = []
+    for c in line:
+        if c == "\r":
+            out.append("\\r")
+        elif c == "\x00":
+            out.append("\\x00")
+        elif c == "\t" or c.isprintable():
+            out.append(c)
+        else:
+            out.append(f"\\u{ord(c):04x}")
+    return "    " + "".join(out)
+
+
+def _has_suspicious_bytes(raw: bytes) -> bool:
+    if b"\x00" in raw:
+        return True
+    text = raw.decode("utf-8", errors="replace")
+    return any(not c.isprintable() and c not in "\n\r\t" for c in text)
 
 
 def diagnostics(messages, prefix=""):
@@ -32,8 +58,11 @@ def review(root: Path, pid: str) -> str:
     if not novaplugin.ID_RE.fullmatch(pid):
         raise ValueError("插件 ID 不合法")
 
+    def git_bytes(*args):
+        return subprocess.check_output(["git", *args], cwd=root)
+
     def git(*args):
-        return subprocess.check_output(["git", *args], cwd=root).decode("utf-8", errors="replace")
+        return git_bytes(*args).decode("utf-8", errors="replace")
 
     def diff(*args):
         return git("diff", "--cached", "--no-renames", "--no-ext-diff", "--no-textconv",
@@ -56,10 +85,12 @@ def review(root: Path, pid: str) -> str:
 
     folder = f"plugins/{pid}"
     manifest = f"{folder}/manifest.yaml"
-    if new["type"] == "hook" or (old and old["type"] == "hook"):
-        before = novaplugin.parse_manifest(git("show", f"HEAD:{manifest}"))[0] if old else {}
+    if new and new.get("package"):
+        before = (novaplugin.parse_manifest(git("show", f"HEAD:{manifest}"))[0]
+                  if (old and old.get("package")) else {})
         after = novaplugin.parse_manifest(git("show", f":{manifest}"))[0]
-        for key in ("capabilities", "hook_point"):
+        keys = MANIFEST_SECURITY_KEYS if (old and old.get("package")) else FIRST_UPLOAD_KEYS
+        for key in keys:
             left, right = before.get(key, "未声明"), after.get(key, "未声明")
             if left != right:
                 lines.append(f"- **{key} 变化**：原为 {inline(left)}，现为 {inline(right)}")
@@ -74,7 +105,7 @@ def review(root: Path, pid: str) -> str:
             continue
         added, removed, path = row.split("\t", 2)
         kind = change[path]
-        action = {"A": "新增", "M": "修改", "D": "删除"}[kind]
+        action = {"A": "新增", "M": "修改", "D": "删除", "T": "类型变更"}.get(kind, kind)
         if added == "-" or path.lower().endswith((".novaplugin", ".png")):
             left = 0 if kind == "A" else int(git("cat-file", "-s", "HEAD:" + path))
             right = 0 if kind == "D" else int(git("cat-file", "-s", ":" + path))
@@ -88,17 +119,46 @@ def review(root: Path, pid: str) -> str:
         lines.append(line)
 
     hook = f"{folder}/hook.lua"
+    prefix = f"{folder}/"
+    # 优先展示 hook.lua，其次展示插件目录内其他 .lua / .yaml（含 manifest.yaml / *.schema.yaml）差异。
+    diff_targets = []
+    if hook in change:
+        diff_targets.append(hook)
+    for path in sorted(change):
+        if path == hook or not path.startswith(prefix):
+            continue
+        low = path.lower()
+        if low.endswith((".lua", ".yaml", ".yml")):
+            diff_targets.append(path)
+
+    for path in diff_targets:
+        if change[path] == "D":
+            continue
+        if _has_suspicious_bytes(git_bytes("cat-file", "blob", ":" + path)):
+            warn = f"- **安全提示**：{inline(path)} 含 NUL 字节或不可见控制字符（已转义显示，请重点人工审查）"
+            remaining -= len(warn.encode()) + 1
+            if remaining < 0:
+                return "\n".join(lines) + TRUNCATED
+            lines.append(warn)
+
     body = "\n".join(lines)
-    if hook not in change:
+    if not diff_targets:
         return body
-    begin = "\n\n<details>\n<summary>hook.lua 统一差异</summary>\n\n"
+    if diff_targets == [hook]:
+        summary = "hook.lua 统一差异"
+    elif hook in diff_targets:
+        summary = "hook.lua 与配置文件统一差异"
+    else:
+        summary = "配置文件统一差异"
+    begin = f"\n\n<details>\n<summary>{summary}</summary>\n\n"
     end = "\n\n</details>"
     remaining -= len((begin + end).encode())
     if remaining <= 0:
         return body + TRUNCATED
-    # 缩进代码块避免 Lua 注释中的 Markdown 围栏或 HTML 闭合报告。
-    patch = diff("--unified=3", "--", hook)[:DIFF_LIMIT]
-    code = "\n".join("    " + line for line in patch.replace("\r", "\\r").split("\n"))
+    # 使用 --text 防止 NUL 字节伪装成二进制隐藏差异；缩进并转义控制/Bidi 字符避免破坏 Markdown 或视觉欺骗。
+    patches = [diff("--text", "--unified=3", "--", path)[:DIFF_LIMIT] for path in diff_targets]
+    merged = "\n".join(p for p in patches if p)
+    code = "\n".join(_escape_diff_line(line) for line in merged.split("\n"))
     if len(code.encode()) > remaining:
         code = code.encode()[:remaining].decode(errors="ignore")
         end += TRUNCATED

@@ -4,12 +4,22 @@ import json
 import os
 from pathlib import Path
 import re
+import socket
 import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import urllib.request
+import zipfile
 
-from ingest_submission import ROOT, ingest, load_maintainers
+import novaplugin
+from ingest_submission import (
+    ROOT,
+    _SafeHTTPSRedirectHandler,
+    ingest,
+    load_maintainers,
+    validate_download_url,
+)
 from submission_report import DIFF_LIMIT, review
 from test_theme_submission import build_manifest, write_zip_package
 
@@ -26,6 +36,7 @@ class MarketPolicy(unittest.TestCase):
         if not base:
             return
         self.assertRegex(base, r"^[0-9a-f]{40}$")
+        self.assertNotEqual(int(base, 16), 0, "NOVA_BASE_SHA 不得为全零")
         files = subprocess.check_output(["git", "ls-tree", "--name-only", base, "maintainers.json"], cwd=ROOT)
         if not files:  # 首次引入登记表
             return
@@ -45,6 +56,10 @@ class MarketPolicy(unittest.TestCase):
             self.assertLess(gate, workflow.index(command))
         self.assertLess(workflow.index("scripts/submission_report.py"), workflow.index("git push"))
         self.assertIn('gh pr edit "$branch" --title', workflow)
+
+    def test_validate_workflow_uses_read_only_permissions(self):
+        validate_wf = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        self.assertRegex(validate_wf, r"(?m)^permissions:\s*\n\s+contents:\s*read\b")
 
 
 class Submission(unittest.TestCase):
@@ -202,6 +217,107 @@ class Submission(unittest.TestCase):
         self.assertIn("</details>", report)
         self.assertIn("Files changed", report)
         self.assertLessEqual(len(report.encode()), DIFF_LIMIT)
+
+    def test_download_blocks_downgrade_redirects_and_ssrf(self):
+        for bad_url in (
+            "http://example.org/a.novaplugin",
+            "file:///etc/passwd",
+            "https://user:pass@example.org/a.novaplugin",
+            "https://example.org/a b.novaplugin",
+            "https://127.0.0.1/a.novaplugin",
+            "https://10.0.0.1/a.novaplugin",
+            "https://169.254.169.254/latest/meta-data",
+            "https://168.63.129.16/machine",
+            "https://[::1]/a.novaplugin",
+            "https://[::ffff:127.0.0.1]/a.novaplugin",
+        ):
+            with self.subTest(bad_url=bad_url):
+                with self.assertRaises(ValueError):
+                    validate_download_url(bad_url)
+
+        fake_public = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+        fake_private = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("169.254.169.254", 443))]
+        with patch("ingest_submission.socket.getaddrinfo", return_value=fake_public):
+            validate_download_url("https://example.org/ok.novaplugin")
+        with patch("ingest_submission.socket.getaddrinfo", return_value=fake_private):
+            with self.assertRaises(ValueError):
+                validate_download_url("https://rebind.example.org/evil.novaplugin")
+
+        handler = _SafeHTTPSRedirectHandler()
+        req = urllib.request.Request("https://example.org/start.novaplugin")
+        for target in ("http://example.org/downgrade.novaplugin", "https://127.0.0.1/local.novaplugin", "ftp://example.org/x"):
+            with self.subTest(target=target):
+                with self.assertRaises(ValueError):
+                    handler.redirect_request(req, None, 302, "Found", {}, target)
+
+        with patch("ingest_submission.socket.getaddrinfo", return_value=fake_public):
+            capped = _SafeHTTPSRedirectHandler(max_redirects=1)
+            capped.redirect_request(req, None, 302, "Found", {}, "https://example.org/hop1.novaplugin")
+            with self.assertRaisesRegex(ValueError, "重定向次数"):
+                capped.redirect_request(req, None, 302, "Found", {}, "https://example.org/hop2.novaplugin")
+
+    def test_zip_bomb_and_duplicate_entries_rejected(self):
+        # 重复文件名不得静默覆盖
+        dup_zip = self.pkg.parent / "dup.novaplugin"
+        with zipfile.ZipFile(dup_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("manifest.yaml", "id: dup\ntype: hook\n")
+            zf.writestr("hook.lua", b"return {}\n")
+            zf.writestr("hook.lua", b"return {evil=true}\n")
+        _, _, errs = novaplugin.read_zip(dup_zip)
+        self.assertTrue(any("重复文件" in e for e in errs), errs)
+
+        # 超大解压炸弹（极小压缩包解压后超限）必须被流式拦截
+        bomb_zip = self.pkg.parent / "bomb.novaplugin"
+        with zipfile.ZipFile(bomb_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("manifest.yaml", "id: bomb\ntype: hook\n")
+            zf.writestr("hook.lua", b"0" * (2 * 1024 * 1024))
+        with patch.object(novaplugin, "MAX_ZIP_UNCOMPRESSED", 256 * 1024):
+            _, _, errs = novaplugin.read_zip(bomb_zip)
+        self.assertTrue(any("解压后总大小超过安全上限" in e for e in errs), errs)
+
+    def test_reserved_builtin_ids_and_type_switch_blocked(self):
+        for reserved in ("zrm", "aux-zrm", "nova", "nova-custom-2"):
+            with self.subTest(reserved=reserved):
+                self.make(pid=reserved)
+                self.submit(123, reject="保留 ID")
+
+        # 已上架 dict 插件不得通过自动更新切换为 hook 插件
+        meta_dict = dict(id="mydict", type="dict", version="1.0", name="MyDict",
+                         author="Original", license="MIT", description="dict sample")
+        files_dict = {"README.md": b"hi\n", "words.tsv": "你好\tni hao\t10\n".encode("utf-8")}
+        write_zip_package(self.pkg, build_manifest(meta_dict, files_dict), files_dict)
+        self.submit(123)
+        self.make("2.0", pid="mydict")  # type=hook
+        self.submit(123, reject="不能通过自动更新改为 hook")
+
+    def test_nul_byte_and_bidi_bypass_and_yaml_diffs(self):
+        # 校验器直接拒绝含 NUL 字节的 hook.lua
+        self.make(pid="nulcheck", code=b"-- \x00hidden\nreturn {}\n")
+        self.submit(123, reject="NUL 字节")
+
+        # 即使暂存区含 NUL 字节或 Unicode Bidi 字符，submission_report 也不得被隐藏为 Binary files differ
+        self.make(pid="reportsec", extra={"extra.schema.yaml": b"schema: v1\n"})
+        self.submit(123)
+        self.baseline()
+        self.make("2.0", pid="reportsec", priority="-50", license="GPL-3.0",
+                  code=b"return {ok=true}\n-- \xe2\x80\xaefake\n",
+                  extra={"extra.schema.yaml": b"schema: v2\n"})
+        self.submit(123)
+        # 手工在暂存区注入 NUL 模拟极端绕过，确认报告强制文本 diff 并输出安全提示
+        hook_path = self.root / "plugins/reportsec/hook.lua"
+        hook_path.write_bytes(b"return {ok=true}\n-- \x00nul \xe2\x80\xaebidi\n")
+        self.git("add", ".")
+        report = review(self.root, "reportsec")
+        self.assertIn("安全提示", report)
+        self.assertIn("\\x00", report)
+        self.assertIn("\\u202e", report)
+        self.assertNotIn("\u202e", report)
+        self.assertNotIn("Binary files", report)
+        self.assertIn("priority 变化", report)
+        self.assertIn("license 变化", report)
+        self.assertIn("plugins/reportsec/extra.schema.yaml", report)
+        self.assertIn("+schema: v2", report)
+        self.assertEqual(len(re.findall(r"^</details>", report, re.M)), 1)
 
 
 if __name__ == "__main__":

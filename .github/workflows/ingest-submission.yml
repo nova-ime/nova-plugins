@@ -107,7 +107,7 @@ jobs:
           } > "$RUNNER_TEMP/pr.md"
           git commit -m "feat(market): 收录 $pid $ver（#$ISSUE，投稿人 @$ISSUE_AUTHOR）"
           git push --force origin "$branch"
-          if gh pr view "$branch" --json state -q .state | grep -qx OPEN; then
+          if gh pr view "$branch" --json state -q .state 2>/dev/null | grep -qx OPEN; then
             gh pr edit "$branch" --title "收录插件 $pid $ver" --body-file "$RUNNER_TEMP/pr.md"
           else
             gh pr create --base main --head "$branch" --title "收录插件 $pid $ver" --body-file "$RUNNER_TEMP/pr.md"
