@@ -32,7 +32,25 @@ FLOORS = {
 }
 
 
-def contract(m, *, for_market=True):
+def _skin_version(files):
+    if not files or "skin.yaml" not in files:
+        return 1
+    raw = files["skin.yaml"]
+    text = raw.decode("utf-8", errors="replace") if isinstance(raw, (bytes, bytearray)) else str(raw)
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    for line in text.replace("\r", "").split("\n"):
+        s = np.ascii_trim(np.strip_comment(line))
+        if not s or line[:1] in (" ", "\t") or ":" not in s:
+            continue
+        k, v = s.split(":", 1)
+        if np.scalar(k) == "version":
+            ver = np.parse_skin_int(np.ascii_trim(v), 1, 2)
+            return ver if ver is not None else 1
+    return 1
+
+
+def contract(m, *, for_market=True, files=None):
     if for_market and m.get("type") == "phonoshape":
         raise ValueError("智能音形尚无已发布宿主，不可上架")
     if for_market and m.get("type") == "engine":
@@ -55,13 +73,21 @@ def contract(m, *, for_market=True):
             raise ValueError("此插件版本或权限组合尚未完成跨端实装验收，不可上架")
     features = set(caps)
     if m.get("type") == "theme" and "skin.yaml" in m.get("files", {}):
-        features.add("theme:skin-v1")
+        features.add("theme:skin-v2" if _skin_version(files) == 2 else "theme:skin-v1")
     if m.get("type") == "font":
         features.add("type:font")
     if m.get("type") == "voice":
         features.add("type:voice")
     if not features:
         return {}
+    if "theme:skin-v2" in features:
+        if for_market:
+            raise ValueError("theme:skin-v2 尚无已发布宿主，不可上架")
+        other = features - {"theme:skin-v2"}
+        unknown = other - set(FLOORS)
+        if unknown:
+            raise ValueError(f"未知插件能力：{unknown}")
+        return {"compat": {"requires": sorted(features)}}
     unknown = features - set(FLOORS)
     if unknown:
         raise ValueError(f"未知插件能力：{unknown}")
@@ -81,9 +107,13 @@ def check_target(m, files, platform, version):
     core = version.split("-")[0]
     if m.get("min_nova") and np.compare_versions(core, m["min_nova"]) < 0:
         errors.append("最低核心版本：" + m["min_nova"])
-    floor = contract(m, for_market=False).get("compat", {}).get(platform, "1.0.6")
-    if np.compare_versions(version, floor) < 0:
-        errors.append(f"{platform} 至少需要 {floor}")
+    compat = contract(m, for_market=False, files=files).get("compat", {})
+    if "theme:skin-v2" in compat.get("requires", []):
+        errors.append("theme:skin-v2 尚无已发布宿主")
+    else:
+        floor = compat.get(platform, "1.0.6")
+        if np.compare_versions(version, floor) < 0:
+            errors.append(f"{platform} 至少需要 {floor}")
     if m.get("type") == "hook":
         # A static screen, not a substitute for running the hook in Nova.
         code = files.get("hook.lua", b"").decode("utf-8", errors="replace")

@@ -498,20 +498,24 @@ bindings:
 | `appearance` | `light` / `dark`，不写按 `dark`。「跟随系统」时按它归到浅色或深色组 |
 | `font:` `face`、`latin`、`mono` | 字体名，空为系统字体；`face` 可写多个，逗号分隔；`latin` 为正文拉丁字母与数字（1.0.6.3+） |
 | `font:` `size`、`preedit_size` | 10–40；`preedit_size` 指定编码行字号（1.0.6.3+） |
-| `layout:` `mode`、`backdrop`、`preedit_position`、`preedit_gap`、`edge`、`column_gap`、`row_height`、`chip_height`、`item_gap`、`candidate_direction` | 整体排版与编码行位置（1.0.6.3+，兼容旧 `shape:` 写法） |
-| `style:` `card_radius`、`chip_radius`、`chip_padding`、`connector`、`branch`、`divider`、`syllable_separator`、`selected_char`、`preview_alt`、`candidate_container`、`highlight`、`label_format` | 元素矢量样式与音节间隔（1.0.6.3+） |
+| `layout:` `mode`、`backdrop`、`preedit_position`、`preedit_gap`、`edge`、`column_gap`、`row_height`、`chip_height`、`item_gap`、`candidate_direction` | 整体排版与形态：`mode` 取 `segmented`（默认分词词块）/ `classic`（传统整句行 + 候选行）/ `horizontal`（横轴单行）/ `input_box`（输入框式，启用框内标点与数字暂存）；`candidate_direction` 取 `vertical` / `horizontal`；`item_gap` 0–24（`mode` 与 `candidate_direction`/`item_gap` 于 Appearance API v2 正式生效） |
+| `style:` `card_radius`、`chip_radius`、`chip_padding`、`connector`、`branch`、`divider`、`syllable_separator`、`selected_char`、`preview_alt`、`candidate_container`、`highlight`、`label_format`、`chip_border`、`chip_fill`、`card_border` | 元素矢量样式与边框：`candidate_container`（`pills` / `card`）、`highlight`（`fill` / `indicator` / `border` / `text`）、`label_format`（`plain` / `dot` / `none`）、`chip_border` / `card_border`（0–4，步长 0.5）、`chip_fill`（`solid` / `none` / `tint`） |
 | `shape:` `card_radius` 0–24、`chip_radius` 0–16、`edge` 2–30、`chip_padding` 2–24、`column_gap` 0–40、`row_height`、`chip_height` | 兼容字段，超出范围会被夹到边界；`row_height` / `chip_height` 为字号倍数（1.1–2.5） |
-| `colors:` `blue purple orange green chip_text focus focus_text alt_fill alt_hover card text dim share branch preedit divider connector` | `"#RRGGBB"` 或 `"#RRGGBBAA"`（`preedit`、`divider`、`connector` 为 1.0.6.3+） |
+| `colors:` `blue purple orange green chip_text focus focus_text alt_fill alt_hover card text dim share branch preedit divider connector chip_border card_border` | `"#RRGGBB"` 或 `"#RRGGBBAA"`；`chip_border` 可选（留空跟随词块语义色），`card_border` 可选（留空回退 `branch`） |
 
 - **颜色值必须加引号**：不加引号时 `#` 会被当成注释开头，这一项读成空值后被跳过。
-- 数字、颜色写错的行加载时跳过，用默认值。
+- 数字、颜色写错的行加载时跳过，用默认值。自定义词块填充或描边时，5 种词块状态（普通、改过、拿不准、已选、焦点）必须仍可分辨。
 - manifest 里的 `appearance` 能通过校验，但运行时只看 `theme.yaml` 里的。
-- 插件 `id` 和内置主题（`light`、`dark`、`colorblind`、`colorblind-light`）或用户目录里同名主题文件重名时，这个主题插件不会出现在列表里。
-- **可选预览图 `preview.png` 与静态皮肤 `skin.yaml`（1.0.6.3+，manifest 写 `min_nova: 1.0.6.3`）**：
+- 插件 `id` 和内置主题（`light`、`dark`、`colorblind`、`colorblind-light`、`classic-dark`、`classic-light`、`horizontal-dark`、`horizontal-light`、`inputbox-dark`、`inputbox-light`）或用户目录里同名主题文件重名时，这个主题插件不会出现在列表里。
+- **可选预览图 `preview.png` 与静态皮肤 `skin.yaml`（`version: 1` 于 1.0.6.3+ 生效；`version: 2` 需支持 Appearance & Skin API v2 的宿主，当前市场索引暂不上架）**：
   - `preview.png`：合法 PNG，大小 ≤ 2 MB，单边 ≤ 2048 px，总像素 ≤ 2,097,152 px；须登记在 `manifest.yaml` 的 `files:` 中。
-  - `skin.yaml`（≤ 16 KB，UTF-8）：必填 `version: 1`、`frame`（PNG）、`slice: [左, 上, 右, 下]`；可选 `wrap`（`panel` / `main_row`）、`frame_padding`（4 个 0–256 整数）、`min_width`、`frame_height`、`decorations`（最多 16 层，支持 `image`、`side`、`mode`、`layer`、`width`、`x`、`y`、`opacity`、`spacing`、`count`、`avoid`）。
-  - `skin.yaml` 引用的全部 PNG 单边 ≤ 2048 px、总大小 ≤ 8 MB、总像素 ≤ 4,194,304 px，`slice` 不可超出框图尺寸；包内除 `preview.png` 外不得包含未被 `skin.yaml` 引用的孤立 PNG。
-  - 投稿到插件市场时，`skin.yaml`、`preview.png` 与全部装饰 PNG 随 `.novaplugin` 一并确定性打包；含 `skin.yaml` 的主题由市场索引自动生成 `compat`（`theme:skin-v1`：macOS `1.0.6.3-beta.6`+ / Windows `1.0.6.3-beta.8`+）并在详情页顶部附加适用版本提示，不向 `manifest.yaml` 新增未知字段以保持旧版客户端兼容。
+  - `skin.yaml`（≤ 16 KB，UTF-8）：`version: 1` 必填 `frame`（PNG）与 `slice: [左, 上, 右, 下]`，不可写部件皮肤槽位；`version: 2` 允许只写 `frame`+`slice`、只写部件皮肤或两者混用（`frame` 与 `slice` 必须成对，且至少提供 `frame` 或一个部件皮肤槽位）。其余通用字段：`wrap`（`panel` / `main_row`）、`frame_padding`（4 个 0–256 整数）、`min_width`、`frame_height`、`decorations`（最多 16 层，支持 `image`、`side`、`mode`、`layer`、`width`、`x`、`y`、`opacity`、`spacing`、`count`、`avoid`）。
+  - **Skin v2 八个部件九宫格槽位**（仅 `version: 2` 可用，写法 `{ image: x.png, slice: [l, t, r, b], padding: [l, t, r, b], opacity: 0..100 }`，其中 `padding` 默认 `[0, 0, 0, 0]`、`opacity` 默认 `100`）：
+    - `preedit_skin`（编码/拼音行）、`candidates_skin`（候选列/候选栏）、`chip_skin`（通用词块兜底）
+    - 5 态词块专用槽位：`chip_blue_skin`（普通）、`chip_purple_skin`（改过）、`chip_orange_skin`（拿不准）、`chip_green_skin`（已选）、`chip_focus_skin`（焦点）
+    - 词块 5 态命中顺序：`chip_<状态>_skin` → `chip_skin` → 主题矢量词块。被皮肤接管的区域会抑制对应矢量实底填充，绘制按底层外框与背景装饰 → 部件九宫格 → 文字与描边 → 前景装饰分层叠加。
+  - `skin.yaml` 引用的全部 PNG 单边 ≤ 2048 px、去重后总大小 ≤ 8 MB、总像素 ≤ 4,194,304 px，外框及各部件 `slice` 不可超出对应图片尺寸；包内除 `preview.png` 外不得包含未被 `skin.yaml` 引用的孤立 PNG。
+  - 投稿到插件市场时，`skin.yaml`、`preview.png` 与全部装饰 PNG 随 `.novaplugin` 一并确定性打包；含 `skin.yaml`（`version: 1`）的主题由市场索引自动生成 `compat`（`theme:skin-v1`：macOS `1.0.6.3-beta.6`+ / Windows `1.0.6.3-beta.8`+）并在详情页顶部附加适用版本提示，不向 `manifest.yaml` 新增未知字段以保持旧版客户端兼容。`version: 2` 皮肤（`theme:skin-v2`）在双端正式发版前仅限离线打包/导入验证，市场校验会暂拦上架。
 
 `manifest.yaml`：
 

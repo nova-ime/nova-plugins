@@ -177,6 +177,141 @@ class Compatibility(unittest.TestCase):
                 for platform in VERSIONS:
                     self.assertFalse(check_target(manifest, files, platform, VERSIONS[platform][-1]))
 
+    def test_skin_v2_validation_and_market_hold(self):
+        def fake_png(w, h):
+            return b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + w.to_bytes(4, "big") + h.to_bytes(4, "big") + b"\x08\x06\x00\x00\x00"
+
+        def check_theme_pkg(pid, files):
+            manifest_lines = [
+                f"id: {pid}",
+                "type: theme",
+                f"name: {pid}",
+                "version: 1.0.0",
+                "author: Nova",
+                "license: MIT",
+                "min_nova: 1.0.6.3",
+                "files:",
+            ]
+            for name, blob in sorted(files.items()):
+                manifest_lines.append(f"  {name}: {hashlib.sha256(blob).hexdigest()}")
+            manifest = "\n".join(manifest_lines) + "\n"
+            return np.check(files, manifest, folder_name=pid)
+
+        theme_v2 = (
+            b"version: 1\nname: \xe5\x9b\x9b\xe5\xbd\xa2\xe6\x80\x81\nappearance: dark\n"
+            b"layout:\n  mode: input_box\n  candidate_direction: horizontal\n  item_gap: 6\n"
+            b"style:\n  candidate_container: card\n  highlight: indicator\n  label_format: dot\n"
+            b"  chip_border: 1.5\n  chip_fill: tint\n  card_border: 1\n"
+            b"colors:\n  chip_border: '#4488cc'\n  card_border: '#555555'\n"
+        )
+
+        # 1. v2 skin (component-only, all 8 slots) passes offline check and is held from market.
+        v2_files = {
+            "theme.yaml": theme_v2,
+            "preedit.png": fake_png(64, 32),
+            "cands.png": fake_png(64, 64),
+            "chip.png": fake_png(48, 32),
+            "focus.png": fake_png(48, 32),
+            "skin.yaml": (
+                b"version: 2\n"
+                b"preedit_skin: { image: preedit.png, slice: [4, 4, 4, 4], padding: [2, 1, 2, 1], opacity: 90 }\n"
+                b"candidates_skin: { image: cands.png, slice: [6, 6, 6, 6] }\n"
+                b"chip_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n"
+                b"chip_blue_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n"
+                b"chip_purple_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n"
+                b"chip_orange_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n"
+                b"chip_green_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n"
+                b"chip_focus_skin: { image: focus.png, slice: [4, 4, 4, 4], opacity: 100 }\n"
+            ),
+        }
+        meta, errors, warnings = check_theme_pkg("theme-skin-v2-ok", v2_files)
+        self.assertFalse(errors + warnings)
+        with self.assertRaisesRegex(ValueError, "theme:skin-v2.*不可上架"):
+            contract(meta, files=v2_files)
+        self.assertEqual(contract(meta, for_market=False, files=v2_files), {"compat": {"requires": ["theme:skin-v2"]}})
+        self.assertTrue(check_target(meta, v2_files, "macos", "1.0.6.3-beta.14"))
+
+        # 2. v1 regression pass remains unchanged.
+        v1_files = {
+            "theme.yaml": b"version: 1\nname: v1\n",
+            "frame.png": fake_png(64, 48),
+            "skin.yaml": b"version: 1\nwrap: panel\nframe: frame.png\nslice: [8, 8, 8, 8]\ndecorations: []\n",
+        }
+        meta_v1, errors, warnings = check_theme_pkg("theme-skin-v1-ok", v1_files)
+        self.assertFalse(errors + warnings)
+        self.assertEqual(contract(meta_v1, files=v1_files), {
+            "compat": {"requires": ["theme:skin-v1"], "macos": "1.0.6.3-beta.6", "windows": "1.0.6.3-beta.8"}
+        })
+        self.assertFalse(check_target(meta_v1, v1_files, "macos", "1.0.6.3-beta.6"))
+        self.assertFalse(check_target(meta_v1, v1_files, "windows", "1.0.6.3-beta.8"))
+
+        # 3. v1 rejects component slots.
+        v1_with_slot = {
+            "theme.yaml": b"version: 1\nname: v1-slot\n",
+            "frame.png": fake_png(64, 48),
+            "skin.yaml": (
+                b"version: 1\nframe: frame.png\nslice: [8, 8, 8, 8]\n"
+                b"chip_skin: { image: frame.png, slice: [4, 4, 4, 4] }\n"
+            ),
+        }
+        _, errors, _ = check_theme_pkg("theme-v1-slot", v1_with_slot)
+        self.assertIn("skin.yaml 的部件皮肤槽位需要 version: 2", errors)
+
+        # 4. v2 rejects unpaired frame/slice and empty v2 skin.
+        v2_unpaired = {
+            "theme.yaml": b"version: 1\nname: v2-unpaired\n",
+            "frame.png": fake_png(64, 48),
+            "chip.png": fake_png(32, 32),
+            "skin.yaml": b"version: 2\nframe: frame.png\nchip_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n",
+        }
+        _, errors, _ = check_theme_pkg("theme-v2-unpaired", v2_unpaired)
+        self.assertIn("skin.yaml 的 frame 与 slice 必须同时指定", errors)
+
+        v2_slice_only = {
+            "theme.yaml": b"version: 1\nname: v2-slice-only\n",
+            "chip.png": fake_png(32, 32),
+            "skin.yaml": b"version: 2\nslice: [4, 4, 4, 4]\nchip_skin: { image: chip.png, slice: [4, 4, 4, 4] }\n",
+        }
+        _, errors, _ = check_theme_pkg("theme-v2-slice-only", v2_slice_only)
+        self.assertIn("skin.yaml 的 frame 与 slice 必须同时指定", errors)
+
+        v2_empty = {
+            "theme.yaml": b"version: 1\nname: v2-empty\n",
+            "skin.yaml": b"version: 2\nwrap: panel\n",
+        }
+        _, errors, _ = check_theme_pkg("theme-v2-empty", v2_empty)
+        self.assertIn("skin.yaml 的 version 2 至少需要 frame 或一个部件皮肤槽位", errors)
+
+        # 5. v2 rejects out-of-bounds component slice, invalid padding/opacity, unknown slot key, and unused PNG.
+        v2_oob = {
+            "theme.yaml": b"version: 1\nname: v2-oob\n",
+            "focus.png": fake_png(32, 32),
+            "unused.png": fake_png(16, 16),
+            "skin.yaml": (
+                b"version: 2\n"
+                b"chip_focus_skin: { image: focus.png, slice: [20, 4, 20, 4], padding: [300, 0, 0, 0], opacity: 101, extra: 1 }\n"
+            ),
+        }
+        _, errors, _ = check_theme_pkg("theme-v2-oob", v2_oob)
+        self.assertIn("skin.yaml 的 chip_focus_skin 的 slice 超出图片尺寸", errors)
+        self.assertIn("skin.yaml 的 chip_focus_skin 的 padding 应为 4 个 0 到 256 的整数", errors)
+        self.assertIn("skin.yaml 的 chip_focus_skin 的 opacity 应为 0 到 100 的整数", errors)
+        self.assertIn("skin.yaml 的 chip_focus_skin 含有未知字段：extra", errors)
+        self.assertIn("unused.png 未被 skin.yaml 引用", errors)
+
+        # 6. Deduplicated PNG budget: a 2000x2000 PNG reused across frame and slots is counted once (<= 4,194,304 px).
+        v2_shared = {
+            "theme.yaml": b"version: 1\nname: v2-shared\n",
+            "shared.png": fake_png(2000, 2000),
+            "skin.yaml": (
+                b"version: 2\nframe: shared.png\nslice: [10, 10, 10, 10]\n"
+                b"preedit_skin: { image: shared.png, slice: [8, 8, 8, 8] }\n"
+                b"chip_skin: { image: shared.png, slice: [8, 8, 8, 8] }\n"
+            ),
+        }
+        _, errors, warnings = check_theme_pkg("theme-v2-shared", v2_shared)
+        self.assertFalse(errors + warnings)
+
 
 if __name__ == "__main__":
     unittest.main()
