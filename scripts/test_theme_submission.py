@@ -121,6 +121,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
         self.tmp = Path(self._tmp.name)
         self.repo = self.tmp / "repo"
         (self.repo / "plugins").mkdir(parents=True)
+        (self.repo / "maintainers.json").write_text("{}\n", encoding="utf-8")
         self.syllables = novaplugin.load_syllables(SCRIPT_DIR / "nova_quanpin.txt")
 
     def tearDown(self):
@@ -186,7 +187,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
         self.assertFalse((self.repo / "registry.json").exists())
 
         # 正式收录 + --check
-        ok, lines, info = ingest_submission.ingest("https://example.com/sunny.novaplugin", False, str(pkg), self.repo)
+        ok, lines, info = ingest_submission.ingest("https://example.com/sunny.novaplugin", False, str(pkg), self.repo, issue_author_id=123)
         self.assertTrue(ok, "\n".join(lines))
         self.assertEqual(self._run_check(), 0)
 
@@ -241,7 +242,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
         manifest_text = build_manifest(meta, files, newline="\r\n")
         pkg = write_zip_package(self.tmp / "dragon.novaplugin", manifest_text, files, prefix="dragon-skin/")
 
-        ok, lines, info = ingest_submission.ingest("https://example.com/dragon.novaplugin", False, str(pkg), self.repo)
+        ok, lines, info = ingest_submission.ingest("https://example.com/dragon.novaplugin", False, str(pkg), self.repo, issue_author_id=123)
         self.assertTrue(ok, "\n".join(lines))
         self.assertEqual(self._run_check(), 0)
 
@@ -283,7 +284,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
             "description": "测试版静态皮肤",
         }
         pkg_v1 = write_zip_package(self.tmp / "v1.novaplugin", build_manifest(meta_v1, files_v1), files_v1)
-        ok, lines, _ = ingest_submission.ingest("https://example.com/v1.novaplugin", False, str(pkg_v1), self.repo)
+        ok, lines, _ = ingest_submission.ingest("https://example.com/v1.novaplugin", False, str(pkg_v1), self.repo, issue_author_id=123)
         self.assertTrue(ok, "\n".join(lines))
 
         # v1.0.0 移除 deco_right.png，新增 deco_badge.png
@@ -295,7 +296,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
         meta_v2 = dict(meta_v1, version="1.0.0", description="正式版静态皮肤")
         pkg_v2 = write_zip_package(self.tmp / "v2.novaplugin", build_manifest(meta_v2, files_v2), files_v2)
 
-        ok, lines, info = ingest_submission.ingest("https://example.com/v2.novaplugin", False, str(pkg_v2), self.repo)
+        ok, lines, info = ingest_submission.ingest("https://example.com/v2.novaplugin", False, str(pkg_v2), self.repo, issue_author_id=123)
         self.assertTrue(ok, "\n".join(lines))
         self.assertEqual(info.get("update_of"), "1.0.0-beta.1")
         self.assertEqual(self._run_check(), 0)
@@ -328,7 +329,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
             "description": "检测 dist 与 plugins 目录漂移",
         }
         pkg = write_zip_package(self.tmp / "drift.novaplugin", build_manifest(meta, files), files)
-        ok, lines, _ = ingest_submission.ingest("https://example.com/drift.novaplugin", False, str(pkg), self.repo)
+        ok, lines, _ = ingest_submission.ingest("https://example.com/drift.novaplugin", False, str(pkg), self.repo, issue_author_id=123)
         self.assertTrue(ok, "\n".join(lines))
         self.assertEqual(self._run_check(), 0)
 
@@ -509,6 +510,7 @@ class ThemeSubmissionCompatibilityTests(unittest.TestCase):
                 sys.executable,
                 str(SCRIPT_DIR / "ingest_submission.py"),
                 "https://example.com/cli-skin.novaplugin",
+                "--issue-author-id", "123",
                 "--file",
                 str(pkg),
                 "--root",

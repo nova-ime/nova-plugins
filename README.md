@@ -116,6 +116,10 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 包里必须有 `README.md`，`description` 不能为空；更新已上架的插件时 `version` 要更高。
 
+**谁能自动更新？** 机器人在新插件 PR 中把 Issue 原作者的 GitHub 数字 ID 写入 [maintainers.json](maintainers.json)，合并后生效。后续仅登记账号可通过 Issue 自动更新。用户名可以改，包内署名不作为凭据。空数组代表官方维护，只走手工 PR。未登记的已上架插件不能重新认领。
+
+**谁能提交手工 PR？** 所有人都可以。手工新增插件时，请在登记表中加一项。变更已有维护者须另开 PR，见[维护权限说明](docs/plugin-guide.md#投稿与维护权限)。
+
 想自己动手提 PR，也可以用下面两种方式。
 
 ### 方式一：源码托管至 `plugins/<id>/`（推荐常规数据与钩子插件）
@@ -163,6 +167,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 ```text
 nova-plugins/
 ├── registry.json                # 插件市场静态索引（客户端直接拉取）
+├── maintainers.json             # 自动投稿维护者登记（不进入索引或插件包）
 ├── dist/                        # 确定性打包产物（<id>.novaplugin）
 ├── plugins/                     # 33 款官方市场插件源码
 ├── examples/                    # 最小入门示例（demo-phrase/dict/theme/keymap/hook）

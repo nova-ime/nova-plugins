@@ -1187,6 +1187,9 @@ def strip_lua_comments_and_strings(text):
 
 
 def check_hook(data, errors):
+    if b"\x00" in data:
+        errors.append("hook.lua 不能包含 NUL 字节")
+        return
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
@@ -1519,18 +1522,45 @@ def read_folder(path):
     return files, text, errors
 
 
+MAX_ZIP_ENTRIES = 256
+MAX_MANIFEST_BYTES = 1 * 1024 * 1024
+MAX_ZIP_UNCOMPRESSED = 128 * 1024 * 1024
+MAX_LARGE_ZIP_UNCOMPRESSED = 4 * 1024 * 1024 * 1024
+
+
+def _read_zip_member(zf, info, limit):
+    chunks = []
+    read_len = 0
+    with zf.open(info, "r") as stream:
+        while True:
+            chunk = stream.read(65536)
+            if not chunk:
+                break
+            read_len += len(chunk)
+            if read_len > limit:
+                return None, read_len
+            chunks.append(chunk)
+    return b"".join(chunks), read_len
+
+
 def read_zip(path):
     """manifest.yaml 要在根上；Finder「压缩」出来的 zip 外面多一层文件夹，也认（和 app 一样）。"""
     files, errors, text = {}, [], None
+    pkg_size = Path(path).stat().st_size if isinstance(path, (str, Path)) else 0
     with zipfile.ZipFile(path) as z:
         infos = [i for i in z.infolist()
                  if i.filename.split("/")[0] not in IGNORED and not i.filename.endswith("/.DS_Store")]
+        if len(infos) > MAX_ZIP_ENTRIES:
+            return files, text, [f"zip 内文件过多（超过 {MAX_ZIP_ENTRIES} 项）"]
         names = {i.filename for i in infos}
         prefix = ""
         if "manifest.yaml" not in names:
             tops = {n.split("/")[0] for n in names}
             if len(tops) == 1 and f"{next(iter(tops))}/manifest.yaml" in names:
                 prefix = next(iter(tops)) + "/"
+        valid_entries = []
+        seen_names = set()
+        manifest_info = None
         for info in infos:
             name = info.filename
             if prefix and name == prefix:
@@ -1542,14 +1572,46 @@ def read_zip(path):
             if info.is_dir() or "/" in name or "\\" in name:
                 errors.append(f"{info.filename}：插件里不能有文件夹")
                 continue
-            if (info.external_attr >> 16) & 0o170000 == 0o120000:
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
                 errors.append(f"{name}：插件里不能有链接")
                 continue
-            data = z.read(info)
+            if mode not in (0, 0o100000):
+                errors.append(f"{name}：插件里不能有特殊文件")
+                continue
+            if name in seen_names:
+                errors.append(f"{name}：zip 内存在重复文件")
+                continue
+            seen_names.add(name)
             if name == "manifest.yaml":
-                text = data.decode("utf-8", errors="replace")
+                manifest_info = info
             else:
-                files[name] = data
+                valid_entries.append((name, info))
+
+        total_read = 0
+        uncompressed_cap = MAX_ZIP_UNCOMPRESSED
+        if manifest_info is not None:
+            mdata, n = _read_zip_member(z, manifest_info, MAX_MANIFEST_BYTES)
+            if mdata is None:
+                errors.append("manifest.yaml 解压后体积超过上限")
+                return files, text, errors
+            total_read += n
+            text = mdata.decode("utf-8", errors="replace")
+            m_preview, _ = parse_manifest(text)
+            if m_preview.get("type") in ("model", "voice"):
+                uncompressed_cap = min(MAX_LARGE_ZIP_UNCOMPRESSED, max(MAX_ZIP_UNCOMPRESSED, pkg_size * 4))
+
+        for name, info in valid_entries:
+            remaining = uncompressed_cap - total_read
+            if remaining < 0:
+                errors.append("zip 解压后总大小超过安全上限")
+                break
+            data, n = _read_zip_member(z, info, remaining)
+            if data is None:
+                errors.append("zip 解压后总大小超过安全上限")
+                break
+            total_read += n
+            files[name] = data
     return files, text, errors
 
 
