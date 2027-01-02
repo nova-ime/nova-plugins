@@ -1,11 +1,11 @@
 id: sp-typo-swap
 type: hook
 name: 双拼颠倒纠错
-version: 1.0.0
+version: 1.0.1
 author: Nova
 license: MIT
 min_nova: 1.0.6
 description: 双拼把一个音节的两个键按反时，在备选里给出改正后的词
 files:
-  README.md: 516123b91a7f3a1b48146f7b83fdbf88b31ba539707a6a9bc4c31ae6dc7573db
-  hook.lua: 465ddfc9353d4f60539f22c8bdc6c4edf602840098f931bd35c3a749f6e77442
+  README.md: 1c38cba382ea9d95501f81a361125711f6add49cb7fd076b2700d8f465748791
+  hook.lua: 929cb2e3135704cd70e54ac5d2101b7b6a3bd72cef2aae76ef62eecc4b9dada4

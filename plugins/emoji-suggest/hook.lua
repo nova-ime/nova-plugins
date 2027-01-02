@@ -10,7 +10,6 @@
 --      nova.clear_composition + nova.commit_text 直接上屏「前缀 + Emoji」，
 --      彻底绕过 nova_pins 纯汉字不变量与词库学习，不污染用户词库。
 
-local MAX_LABELS = 9
 local MAX_CACHE = 256
 local SEMICOLON = 0x3b
 local MISS = {}
@@ -81,7 +80,8 @@ local function lookup_emojis(word)
     if type(word) ~= "string" or word == "" then return nil end
     local cached = cache[word]
     if cached ~= nil then
-        return cached == MISS and nil or cached
+        if cached == MISS then return nil end
+        return cached
     end
     local blob = ensure_dict()
     local n = #blob
@@ -261,6 +261,9 @@ return {
         end
         if not full_cover then return nil end
 
+        -- 旧宿主没有候选列 API，沿用原来的 9 个编号。
+        local page_size = nova.candidates and nova.candidates.page_size
+            and nova.candidates.page_size(ctx) or 9
         local max_alts = get_max_alts()
         local allow_overview = nova.get_setting("overview", true) ~= false
         local allow_focus = nova.get_setting("focus", true) ~= false
@@ -275,7 +278,7 @@ return {
                 local emojis = lookup_emojis(fb.text)
                 if emojis then
                     local existing = fb.alts and #fb.alts or 0
-                    local room = math.min(max_alts, MAX_LABELS - existing)
+                    local room = math.min(max_alts, page_size - existing)
                     if room > 0 then
                         local to_add = {}
                         for i = 1, math.min(#emojis, room) do
@@ -325,7 +328,7 @@ return {
                         end
                     end
                     local existing_last = last.alts and #last.alts or 0
-                    local avail = MAX_LABELS - used_other - existing_last
+                    local avail = page_size - used_other - existing_last
                     local room = math.min(max_alts, avail)
                     if room > 0 then
                         local to_add = {}

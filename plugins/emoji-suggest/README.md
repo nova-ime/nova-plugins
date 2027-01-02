@@ -34,3 +34,5 @@
 
 - 词表整理自 [rime-ice](https://github.com/iDvel/rime-ice)（GPL-3.0）、[rime-wanxiang](https://github.com/amzxyz/rime-wanxiang)（CC-BY-4.0）及常用语义扩展。
 - 本插件以 **GPL-3.0** 协议发布。
+
+在支持每页候选数量设置的宿主上，插件只使用当前页剩余的编号。满页时保留已有候选。

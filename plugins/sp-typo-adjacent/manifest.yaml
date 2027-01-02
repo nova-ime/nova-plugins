@@ -1,11 +1,11 @@
 id: sp-typo-adjacent
 type: hook
 name: 双拼误触纠错
-version: 1.0.0
+version: 1.0.1
 author: Nova
 license: MIT
 min_nova: 1.0.6
 description: 双拼按到旁边的键时，在备选里给出改正后的词
 files:
-  README.md: 4a9946265211a6f7e15f21ea02edc7099fda85a114d0cc3219b09117b6b4a0dd
-  hook.lua: 159e0ddc23eb7ef3991d7954296a97e98f17166cf35821adbee0787ba9c708d3
+  README.md: bf2e5e307ef104e71d1bebd537ad1d88257ce6bb52921bbfaa57c1b4ac98e9b0
+  hook.lua: 3280628fabbc03bd3a10ad081b018365d92773cc4842b39df3ec8bfb69c4b056

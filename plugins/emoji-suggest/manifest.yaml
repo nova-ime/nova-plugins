@@ -1,7 +1,7 @@
 id: emoji-suggest
 type: hook
 name: 语义表情联想
-version: 1.0.1
+version: 1.0.2
 author: logicrw
 license: GPL-3.0
 min_nova: 1.0.6
@@ -18,6 +18,6 @@ settings:
   commit_on_select: {type: bool, label: "选中表情直接上屏", default: true, hint: "按数字键选中末尾表情时连同前缀文字直接上屏，不污染词库"}
   list_candidates: {type: bool, label: "普通列表同步显示表情", default: true, hint: "展开普通候选列表时同步追加表情候选"}
 files:
-  README.md: 4dfc490eeefed1efc0206b265da61795d3307867416147c015dc68b7e0e91a6f
+  README.md: be54a07aa11b43d47d616d850a6b3089eb3453e5416a859c24e9bb9a2bf29c80
   emoji_dict.tsv: 86d476a5740013a951a0fb2c64c8ec3f680ad48c6b6ef0925ca5b891379c2031
-  hook.lua: acfbae7656bba879e8cda586fa84d7b04d5d588df3b8d299565e5f230c614ae0
+  hook.lua: 8fd02d934d533272150c74f7fcd50c0a71cc337c2b7bf92c0ae2595a675b8c1d
