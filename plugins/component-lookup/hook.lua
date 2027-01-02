@@ -91,11 +91,21 @@ return {
     for _, b in ipairs(blocks) do
       if b.aux or b.typo or b.pinned or (b.focused and b ~= last) then return cands end
     end
+    -- 概览中多个词块共用编号，聚焦时只有当前词块占用编号。
+    local limit = nova.candidates and nova.candidates.page_size
+      and nova.candidates.page_size(ctx) or 9
+    if not last.focused then
+      for _, b in ipairs(blocks) do
+        if b ~= last and b.overview then limit = limit - #(b.alts or {}) end
+      end
+    end
+    if limit <= #(last.alts or {}) then return cands end
+
     local alts = {}
     for _, char in ipairs(matches) do
       alts[#alts+1] = {text=char, from=0, to=last.to}
     end
-    nova.tree.add_alts(ctx, last.index, alts, {open_overview=true})
+    nova.tree.add_alts(ctx, last.index, alts, {max_alts=limit, open_overview=true})
     return cands
   end,
 }

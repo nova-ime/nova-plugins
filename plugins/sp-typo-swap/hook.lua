@@ -23,6 +23,16 @@ return {
         end
         if not target or target.pinned or target.to <= target.from then return cands end
 
+        -- 概览中多个词块共用编号，聚焦时只有当前词块占用编号。
+        local limit = nova.candidates and nova.candidates.page_size
+            and nova.candidates.page_size(ctx) or 9
+        if not target.focused then
+            for _, b in ipairs(blocks) do
+                if b ~= target and b.overview then limit = limit - #(b.alts or {}) end
+            end
+        end
+        if limit <= #(target.alts or {}) then return cands end
+
         local span_raw = raw:sub(target.from + 1, target.to)
         local n = #span_raw
         if n < 2 or n > 8 or n % 2 ~= 0 then return cands end
@@ -68,7 +78,7 @@ return {
         end
 
         if #alts > 0 then
-            nova.tree.add_alts(ctx, target.index, alts, { max_alts = 9, open_overview = true })
+            nova.tree.add_alts(ctx, target.index, alts, { max_alts = limit, open_overview = true })
         end
         return cands
     end,
